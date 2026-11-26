@@ -1,0 +1,91 @@
+/**
+ * 通用组件（ui/widgets.js）
+ * StatusBar 货币胶囊 · NavBar 底部导航 · Badge 红点 · toast 轻提示
+ * 交互遵循 ui-design §3：无弹窗，全部轻量反馈。
+ */
+
+export function renderStatusBar(el, state) {
+  el.innerHTML = `
+    <div class="capsule" title="三叶草">
+      ${svgClover()}
+      <span class="capsule-num">${state.purse}</span>
+    </div>
+    <div class="capsule" title="化石碎片">
+      ${svgFossil()}
+      <span class="capsule-num">${state.fossils}</span>
+    </div>`;
+}
+
+export function renderNavBar(el, routeId) {
+  const tabs = [
+    { id: 'yard', label: '庭院', icon: svgTabLeaf() },
+    { id: 'home', label: '屋内', icon: svgTabHouse() },
+    { id: 'shop', label: '商店', icon: svgTabShop() },
+    { id: 'collection', label: '图鉴', icon: svgTabBook() },
+  ];
+  el.innerHTML = tabs.map((t) => `
+    <button class="nav-item ${routeId === t.id ? 'active' : ''}" data-route="${t.id}" aria-label="${t.label}">
+      ${t.icon}
+      <span class="nav-label">${t.label}</span>
+    </button>`).join('');
+}
+
+/** 初始化 NavBar 点击（一次性绑定，事件委托） */
+export function bindNavBar(el, navigate) {
+  el.addEventListener('click', (e) => {
+    const btn = e.target.closest('.nav-item');
+    if (btn) navigate(btn.dataset.route);
+  });
+}
+
+/** 邮箱/收件红点：n<=0 隐藏 */
+export function badgeHtml(n) {
+  return n > 0
+    ? `<span class="badge ${n > 9 ? 'wide' : ''}">${n > 99 ? '99+' : n}</span>`
+    : '';
+}
+
+/** 顶部轻提示（唯一的文字反馈通道，1.8s 自动消失） */
+export function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.classList.add('show'));
+  setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => t.remove(), 300);
+  }, 1800);
+}
+
+/* ---------- 内联小图标 ---------- */
+
+function svgClover() {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 21v-7" stroke="#3e8e4e" stroke-width="2" stroke-linecap="round"/>
+    <path d="M12 12C8 12 6 9.5 6 7.5 6 5 8 4 10 4.5c.8.2 1.6.8 2 1.5.4-.7 1.2-1.3 2-1.5C16 4 18 5 18 7.5 18 9.5 16 12 12 12z" fill="#57b364" stroke="#3e8e4e" stroke-width="1.2"/>
+  </svg>`;
+}
+
+function svgFossil() {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M7 4l10 16M12 4l6 16M5 8l14 8" stroke="#c9a06b" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="12" cy="12" r="9.5" fill="none" stroke="#a8834f" stroke-width="1.6"/>
+  </svg>`;
+}
+
+function svgTabLeaf() {
+  return `<svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c8 0 16-6 16-16-10 0-16 6-16 16z" fill="currentColor"/></svg>`;
+}
+
+function svgTabHouse() {
+  return `<svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3z" fill="currentColor"/></svg>`;
+}
+
+function svgTabShop() {
+  return `<svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM4 9l2-5h12l2 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+
+function svgTabBook() {
+  return `<svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v16H4zM13 4h7v16h-7z" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+}

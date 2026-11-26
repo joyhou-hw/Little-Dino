@@ -1,0 +1,85 @@
+/* ============================================================
+   scenes.css —— 场景样式
+   动画白名单（ui-design §3）：邮箱红点脉冲 / 收获圈操作反馈。
+   其余一律静态；prefers-reduced-motion 下全部停用（见 main.css）。
+   ============================================================ */
+
+/* ---------- 庭院 ---------- */
+.yard-wrap { width: 100%; max-width: 520px; margin: 0 auto; }
+.yard { display: block; width: 100%; height: auto; }
+
+.clover { cursor: pointer; }
+.clover .plant { transform-box: fill-box; transform-origin: center bottom; transition: transform 0.2s; }
+.clover.growing .plant { opacity: 0.55; }
+.clover.ready:hover .plant { transform: scale(1.12); }
+@media (hover: none) {
+  .clover.ready:active .plant { transform: scale(0.9); }
+}
+
+/* 收获圈：收割瞬时的操作反馈 */
+.pop-ring {
+  fill: none;
+  stroke: var(--ill-clover);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-ring 0.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes pop-ring {
+  from { transform: scale(0.35); opacity: 0.9; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+
+/* 邮箱红点脉冲（M2 归家信件时显示；白名单动画 #1） */
+.mail-badge circle {
+  animation: badge-pulse 1.6s ease-in-out infinite;
+}
+@keyframes badge-pulse {
+  0%, 100% { r: 7; opacity: 1; }
+  50% { r: 8.5; opacity: 0.75; }
+}
+
+.sandpit { cursor: pointer; }
+.sandpit.dug .shovel { opacity: 0.35; }
+.sandpit.dug ellipse:first-child { opacity: 0.75; }
+
+.mailbox, .bag-prop, .dino-spot { cursor: pointer; }
+.dino-spot:active .dino { transform-box: fill-box; transform-origin: center; transform: translateY(1.5px); }
+
+.bubble-text {
+  font-size: 13px;
+  fill: var(--text);
+}
+.tray-mark { font-size: 13px; fill: var(--text-muted); }
+
+/* ---------- 屋内 ---------- */
+.home-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100%;
+}
+.home-room { display: block; width: 100%; height: auto; flex: 1; }
+.tray-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  margin: var(--gap-2);
+  padding: var(--gap-2) var(--gap-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+  font-size: var(--fs-s);
+}
+.tray-label {
+  flex-shrink: 0;
+  padding: 2px var(--gap-2);
+  background: var(--brand-weak);
+  color: var(--brand);
+  font-weight: 700;
+  border-radius: var(--r-pill);
+}
+.tray-value { color: var(--text-muted); }

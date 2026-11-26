@@ -1,0 +1,217 @@
+/* ============================================================
+   main.css —— token 与全局组件（ui-design §3 全局规范）
+   色板：UI chrome 走 token；插画色板独立 --ill-*，支持深色覆盖
+   字号 12/14/16 ｜ 间距 4/8/12/16 ｜ 圆角 8/12/999
+   ============================================================ */
+
+:root {
+  /* UI chrome */
+  --brand: #7c5cff;
+  --brand-weak: rgba(124, 92, 255, 0.12);
+  --surface: #ffffff;
+  --surface-muted: #f4f2ee;
+  --border: #e6e2dc;
+  --text: #2b2620;
+  --text-muted: #8a8378;
+  --shadow: 0 4px 14px rgba(43, 38, 32, 0.08);
+
+  /* 插画色板（浅色） */
+  --ill-sky: #bfe3f7;
+  --ill-sun: #ffd88a;
+  --ill-hill: #93c47e;
+  --ill-ground: #a8d78f;
+  --ill-fern: #5da25f;
+  --ill-wood: #b07d4f;
+  --ill-wood-d: #8a5a3b;
+  --ill-roof: #d9776b;
+  --ill-roof-d: #b85c50;
+  --ill-window: #f7e9b0;
+  --ill-brass: #e5b54e;
+  --ill-path: #d9c49a;
+  --ill-path-d: #c2a97e;
+  --ill-mailbox: #e05d5d;
+  --ill-flag: #ff8a65;
+  --ill-sand: #e5cf9f;
+  --ill-sand-d: #cbb383;
+  --ill-stone: #b8b0a4;
+  --ill-clover: #57b364;
+  --ill-clover-d: #3e8e4e;
+  --ill-dino: #7cc47f;
+  --ill-dino-d: #5aa860;
+  --ill-dino-belly: #d9f0cf;
+  --ill-blush: #f2a9a9;
+  --ill-wall: #e8dcc8;
+  --ill-floor: #c9a06b;
+  --ill-floor-d: #b58a56;
+  --ill-night: #2c3a5c;
+  --ill-star: #f4e9c8;
+  --ill-moon: #f0e7c0;
+
+  /* 尺寸 token */
+  --fs-s: 12px;
+  --fs-m: 14px;
+  --fs-l: 16px;
+  --gap-1: 4px;
+  --gap-2: 8px;
+  --gap-3: 12px;
+  --gap-4: 16px;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #26221d;
+    --surface-muted: #302b24;
+    --border: #403a31;
+    --text: #efe9df;
+    --text-muted: #9a9184;
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    --ill-sky: #35496b;
+    --ill-hill: #4e7a4f;
+    --ill-ground: #5e9455;
+    --ill-fern: #467a48;
+    --ill-path: #a8916b;
+    --ill-path-d: #8d7756;
+    --ill-sand: #b8a077;
+    --ill-sand-d: #9c8560;
+    --ill-wall: #4a4034;
+    --ill-floor: #8d6a42;
+    --ill-floor-d: #755637;
+    --ill-night: #1c2540;
+  }
+}
+
+/* ---------- reset 与布局 ---------- */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  font: var(--fs-m)/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.status-bar {
+  display: flex;
+  gap: var(--gap-2);
+  padding: var(--gap-2) var(--gap-3);
+  padding-top: calc(var(--gap-2) + env(safe-area-inset-top));
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 5;
+}
+
+.scene { flex: 1; overflow-y: auto; overflow-x: hidden; }
+
+/* ---------- 货币胶囊 ---------- */
+.capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-1);
+  padding: var(--gap-1) var(--gap-3);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-m);
+  font-weight: 600;
+}
+.capsule .ico { width: 18px; height: 18px; }
+
+/* ---------- 底部导航 ---------- */
+.nav-bar {
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 5;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--gap-1) 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.nav-item.active { color: var(--brand); }
+.nav-item .tab-ico { width: 24px; height: 24px; }
+.nav-label { font-size: var(--fs-s); }
+
+/* ---------- 红点 ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  background: #ff5a5a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: var(--r-pill);
+}
+.badge.wide { padding: 0 6px; }
+
+/* ---------- toast（唯一的文字反馈通道） ---------- */
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 68px;
+  transform: translate(-50%, -8px);
+  max-width: 80%;
+  padding: var(--gap-2) var(--gap-4);
+  background: rgba(43, 38, 32, 0.92);
+  color: #fff;
+  font-size: var(--fs-m);
+  border-radius: var(--r-pill);
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+  z-index: 20;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 占位页 ---------- */
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--gap-4);
+}
+.ph-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-3);
+  width: 100%;
+  max-width: 320px;
+  padding: var(--gap-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.ph-ico { width: 96px; height: 96px; }
+.ph-title { font-size: var(--fs-l); }
+.ph-desc { color: var(--text-muted); font-size: var(--fs-m); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

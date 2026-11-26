@@ -1,0 +1,124 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { useStorage, load, save, migrate, exportCode, importCode } from '../js/save/store.js';
+import { initState, SCHEMA_VER } from '../js/core/engine.js';
+import { mulberry32 } from '../js/core/rng.js';
+
+function memStorage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+    clear: () => m.clear(),
+    dump: () => m,
+  };
+}
+
+let storage;
+beforeEach(() => {
+  storage = memStorage();
+  useStorage(storage);
+});
+
+const T0 = Date.UTC(2026, 10, 26, 8, 0, 0);
+
+function freshState() {
+  return initState(T0, mulberry32(42));
+}
+
+describe('save / load', () => {
+  it('save → load 幂等（save→load→save 内容一致）', () => {
+    const s = freshState();
+    save(s);
+    const once = load();
+    expect(once).toEqual(s);
+    save(once);
+    expect(load()).toEqual(s);
+  });
+
+  it('损坏 JSON 容错：返回 null（上层重建新档）', () => {
+    storage.setItem('travel-dino-save', '{broken json!!');
+    expect(load()).toBeNull();
+  });
+
+  it('主键损坏时回退快照（双键轮换）', () => {
+    const s = freshState();
+    save(s);                 // 写主键（此时无历史主键，快照为空）
+    const s2 = freshState();
+    s2.purse = 77;
+    save(s2);                // 旧主键轮换进快照，主键换成 s2
+    storage.setItem('travel-dino-save', '###corrupted###');
+    const recovered = load();
+    expect(recovered).toEqual(s); // 快照是上一份完整存档
+  });
+
+  it('非对象数据容错', () => {
+    storage.setItem('travel-dino-save', '"just a string"');
+    expect(load()).toBeNull();
+  });
+});
+
+describe('migrate 版本迁移', () => {
+  it('v0 → v1：补 ver、clovers 数字数组包对象、补默认字段', () => {
+    const v0 = {
+      saveId: 'sd-old',
+      lastSeen: 12345,
+      clovers: [111, 222, 333],
+      purse: 9,
+    };
+    const m = migrate(v0);
+    expect(m.ver).toBe(1);
+    expect(m.saveId).toBe('sd-old');
+    expect(m.purse).toBe(9);
+    expect(m.clovers).toHaveLength(20);
+    expect(m.clovers[0]).toEqual({ readyAt: 111 });
+    expect(m.clovers[3]).toEqual({ readyAt: 0 });
+    expect(m.pit).toEqual({ lastDigDay: null });
+    expect(m.trip).toBeNull();
+  });
+
+  it('当前版本直通（不改动）', () => {
+    const s = freshState();
+    expect(migrate(s)).toEqual(s);
+  });
+
+  it('未来版本拒绝加载', () => {
+    expect(() => migrate({ ver: SCHEMA_VER + 5 })).toThrow();
+    storage.setItem('travel-dino-save', JSON.stringify({ ver: SCHEMA_VER + 5 }));
+    expect(load()).toBeNull();
+  });
+
+  it('null/undefined 容错', () => {
+    expect(() => migrate(null)).toThrow();
+    expect(() => migrate(undefined)).toThrow();
+  });
+});
+
+describe('Base64 存档码', () => {
+  it('导出 → 导入往返一致（含中文 unicode）', () => {
+    const s = freshState();
+    s.saveId = '存档测试-é中文';
+    const code = exportCode(s);
+    expect(code.startsWith('TD1.')).toBe(true);
+    expect(importCode(code)).toEqual(s);
+  });
+
+  it('非法输入返回 null', () => {
+    expect(importCode('')).toBeNull();
+    expect(importCode('XXXX.not-a-code')).toBeNull();
+    expect(importCode('TD1.@@@非法base64@@@')).toBeNull();
+  });
+
+  it('存档码内损坏 JSON 返回 null', () => {
+    const bad = 'TD1.' + Buffer.from('{"ver":1,"clovers":"broken', 'utf8').toString('base64');
+    expect(importCode(bad)).toBeNull();
+  });
+
+  it('导入旧版本码自动迁移', () => {
+    const v0 = { saveId: 'sd-old', lastSeen: 1, clovers: [] };
+    const bad = 'TD1.' + Buffer.from(JSON.stringify(v0), 'utf8').toString('base64');
+    const m = importCode(bad);
+    expect(m.ver).toBe(1);
+    expect(m.clovers).toHaveLength(20);
+  });
+});
