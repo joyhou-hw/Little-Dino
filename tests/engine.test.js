@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  initState, advance, harvestClover, digPit, dayKey,
+  initState, advance, harvestClover, digPit, dayKey, buyItem, unlockWorld,
   CAP_MS, EASTER_MS, CLOVER_SLOTS, GROW_MIN_MS, GROW_MAX_MS, SCHEMA_VER,
 } from '../js/core/engine.js';
 import { mulberry32 } from '../js/core/rng.js';
@@ -141,5 +141,79 @@ describe('dayKey', () => {
     const c = new Date(2026, 10, 27, 0, 30, 0).getTime();
     expect(dayKey(a)).toBe(dayKey(b));
     expect(dayKey(a)).not.toBe(dayKey(c));
+  });
+});
+
+/* ---------------- M3：initState v3 / 商店购买 / 世界解锁 ---------------- */
+
+describe('initState v3', () => {
+  it('unlocked 初始为空数组（付费世界默认锁死）', () => {
+    const s = freshState();
+    expect(s.unlocked).toEqual([]);
+  });
+});
+
+describe('buyItem 商店购买（三叶草付账）', () => {
+  const DB = {
+    'bento-plain': { id: 'bento-plain', price: 100 },
+    'compass-rusty': { id: 'compass-rusty', price: 300 },
+  };
+
+  it('poor：余额不足拒绝且不扣账', () => {
+    const s = freshState();
+    expect(buyItem(s, 'compass-rusty', DB)).toEqual({ ok: false, reason: 'poor' });
+    expect(s.purse).toBe(0);
+    expect(s.inventory['compass-rusty']).toBeUndefined();
+  });
+
+  it('成功购买：扣草币、入背包、可重复购买', () => {
+    const s = freshState();
+    s.purse = 500;
+    const r = buyItem(s, 'compass-rusty', DB);
+    expect(r).toEqual({ ok: true, purse: 200 });
+    expect(s.inventory['compass-rusty']).toBe(1);
+    s.purse += 100; // 200 + 100 = 300，刚好再买一件
+    expect(buyItem(s, 'compass-rusty', DB).ok).toBe(true);
+    expect(s.inventory['compass-rusty']).toBe(2);
+    expect(s.purse).toBe(0);
+  });
+
+  it('no-item：商品不存在', () => {
+    const s = freshState();
+    s.purse = 9999;
+    expect(buyItem(s, 'ghost', DB)).toEqual({ ok: false, reason: 'no-item' });
+    expect(buyItem(s, 'ghost', undefined)).toEqual({ ok: false, reason: 'no-item' });
+  });
+});
+
+describe('unlockWorld 世界解锁（化石碎片付账）', () => {
+  const CTX = { worlds: [{ id: 'w1' }, { id: 'wx', unlockCost: 8 }, { id: 'wfree' }] };
+
+  it('no-world：免费或不存在的世界不可购买', () => {
+    const s = freshState();
+    s.fossils = 99;
+    expect(unlockWorld(s, 'w1', CTX).reason).toBe('no-world');
+    expect(unlockWorld(s, 'wfree', CTX).reason).toBe('no-world');
+    expect(unlockWorld(s, 'ghost', CTX).reason).toBe('no-world');
+    expect(unlockWorld(s, 'wx', {}).reason).toBe('no-world'); // ctx 无世界
+  });
+
+  it('poor → ok → owned 全状态流转', () => {
+    const s = freshState();
+    expect(unlockWorld(s, 'wx', CTX).reason).toBe('poor');
+    s.fossils = 8;
+    const r = unlockWorld(s, 'wx', CTX);
+    expect(r).toEqual({ ok: true, fossils: 0 });
+    expect(s.unlocked).toEqual(['wx']);
+    expect(unlockWorld(s, 'wx', CTX).reason).toBe('owned');
+    expect(s.fossils).toBe(0);
+  });
+
+  it('缺省 unlocked 兜底为空数组（v2 老档兼容）', () => {
+    const s = freshState();
+    delete s.unlocked;
+    s.fossils = 8;
+    expect(unlockWorld(s, 'wx', CTX).ok).toBe(true);
+    expect(s.unlocked).toEqual(['wx']);
   });
 });

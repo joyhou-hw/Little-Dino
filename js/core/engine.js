@@ -11,7 +11,7 @@
 import { randInt, randRange } from './rng.js';
 import { settleTrip } from './trip.js';
 
-export const SCHEMA_VER = 2;
+export const SCHEMA_VER = 3;
 
 /** 单次补算封顶：24h（requirements §8 时间作弊策略） */
 export const CAP_MS = 24 * 60 * 60 * 1000;
@@ -55,6 +55,7 @@ export function initState(now, rng, starterKit = {}) {
     pit: { lastDigDay: null },// 沙坑：每日一次
     trip: null,              // M2：预计算旅行（出发瞬间生成，归家结算后清除）
     inventory: { ...starterKit }, // 装备背包（含新手包）
+    unlocked: [],            // M3：已用化石解锁的世界 id（免费世界不进列表）
     luggage: null,           // 打包行李（槽位 → 物品 id）
     album: {},               // M2：明信片图鉴 { cardId: {n, firstAt} }
     souvenirs: {},           // M2：特产累计 { id: n }
@@ -128,4 +129,33 @@ export function digPit(state, now, rng) {
   state.pit.lastDigDay = today;
   state.fossils += got;
   return { ok: true, got, fossils: state.fossils };
+}
+
+/* ---------------- M3 商店（纯函数，actions 只做包装） ---------------- */
+
+/**
+ * 商店购买：三叶草付账，装备入背包。
+ * @returns {{ok: boolean, reason?: string, purse?: number}} 余额不足 reason='poor'
+ */
+export function buyItem(state, itemId, itemsDb) {
+  const it = itemsDb?.[itemId];
+  if (!it) return { ok: false, reason: 'no-item' };
+  if ((state.purse ?? 0) < (it.price ?? 0)) return { ok: false, reason: 'poor' };
+  state.purse -= it.price;
+  state.inventory[itemId] = (state.inventory[itemId] ?? 0) + 1;
+  return { ok: true, purse: state.purse };
+}
+
+/**
+ * 解锁世界：化石碎片付账（unlockCost>0 的世界才可买，W1 恒免费）。
+ * @returns {{ok: boolean, reason?: string, fossils?: number}}
+ */
+export function unlockWorld(state, worldId, ctx) {
+  const w = ctx?.worlds?.find((x) => x.id === worldId);
+  if (!w || (w.unlockCost ?? 0) <= 0) return { ok: false, reason: 'no-world' };
+  if (state.unlocked?.includes(worldId)) return { ok: false, reason: 'owned' };
+  if ((state.fossils ?? 0) < w.unlockCost) return { ok: false, reason: 'poor' };
+  state.fossils -= w.unlockCost;
+  state.unlocked = [...(state.unlocked ?? []), worldId];
+  return { ok: true, fossils: state.fossils };
 }

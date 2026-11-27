@@ -67,6 +67,8 @@ export function migrate(data) {
   if (v === 0) d = migrateV0to1(d);
   v = d.ver;
   if (v === 1) d = migrateV1to2(d);
+  v = d.ver;
+  if (v === 2) d = migrateV2to3(d);
   return d;
 }
 
@@ -100,6 +102,15 @@ function migrateV1to2(d) {
     ver: 2,
     souvenirs: d.souvenirs ?? {},
     mail: d.mail ?? null,
+  };
+}
+
+/** v2 → v3：M3 世界门控新增 已解锁世界列表（免费世界不进列表） */
+function migrateV2to3(d) {
+  return {
+    ...d,
+    ver: 3,
+    unlocked: Array.isArray(d.unlocked) ? d.unlocked : [],
   };
 }
 

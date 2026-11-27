@@ -32,6 +32,22 @@
       "desc": "蕨脉纹路指向初始之森：侏罗纪概率 ×3。"
     },
     {
+      "id": "compass-block",
+      "name": "方块罗盘",
+      "slot": "compass",
+      "price": 900,
+      "weights": { "w2": 3.0 },
+      "desc": "指针是一枚小小的像素方块：方块世界概率 ×3。"
+    },
+    {
+      "id": "compass-lens",
+      "name": "放大镜罗盘",
+      "slot": "compass",
+      "price": 900,
+      "weights": { "w5": 3.0 },
+      "desc": "镜片里映着露珠般的光：微观世界概率 ×3。"
+    },
+    {
       "id": "charm-clover",
       "name": "四叶护符",
       "slot": "charm",

@@ -5,7 +5,7 @@
  */
 import { renderYard } from './scenes/yard.js';
 import { renderHome } from './scenes/home.js';
-import { renderPlaceholder } from './scenes/placeholder.js';
+import { renderShop } from './scenes/shop.js';
 import { renderLuggage } from './scenes/luggage.js';
 import { renderAlbum } from './scenes/album.js';
 import { renderCollection } from './scenes/collection.js';
@@ -13,10 +13,7 @@ import { renderCollection } from './scenes/collection.js';
 export const ROUTES = {
   yard: { title: '庭院', render: renderYard },
   home: { title: '屋内', render: renderHome },
-  shop: { title: '商店', render: (el, state, actions) => renderPlaceholder(el, state, actions, {
-    icon: 'shop', title: '小商店备货中',
-    desc: '旅行装备将在下次更新上架：便当、时空罗盘、防护服…',
-  }) },
+  shop: { title: '商店', render: renderShop },
   luggage: { title: '打包行李', render: renderLuggage },
   album: { title: '明信片', render: renderAlbum },
   collection: { title: '图鉴', render: renderCollection },

@@ -97,9 +97,10 @@ describe('migrate 版本迁移', () => {
       tripsDone: 4,
     };
     const m = migrate(v1);
-    expect(m.ver).toBe(2);
+    expect(m.ver).toBe(SCHEMA_VER);
     expect(m.souvenirs).toEqual({});
     expect(m.mail).toBeNull();
+    expect(m.unlocked).toEqual([]);
     expect(m.saveId).toBe('sd-v1');
     expect(m.album).toEqual({ 'w1-fern-field-look': { n: 2, firstAt: 99 } });
     expect(m.tripsDone).toBe(4);
@@ -151,15 +152,16 @@ describe('Base64 存档码', () => {
     expect(m.clovers).toHaveLength(20);
   });
 
-  it('导入 v1 存档码自动迁移到 v2', () => {
+  it('导入 v1 存档码自动迁移到最新版本', () => {
     const v1 = {
       ver: 1, saveId: 'sd-v1c', lastSeen: 8, clovers: [{ readyAt: 1 }],
       purse: 0, pit: { lastDigDay: null }, trip: null, album: {}, stamps: [], tripsDone: 0,
     };
     const code = 'TD1.' + Buffer.from(JSON.stringify(v1), 'utf8').toString('base64');
     const m = importCode(code);
-    expect(m.ver).toBe(2);
+    expect(m.ver).toBe(SCHEMA_VER);
     expect(m.souvenirs).toEqual({});
     expect(m.mail).toBeNull();
+    expect(m.unlocked).toEqual([]);
   });
 });

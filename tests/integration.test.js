@@ -4,12 +4,14 @@
  * 罗盘概率修正与 pickWorld 分布；明信片合成。
  */
 import { describe, it, expect } from 'vitest';
-import { initState, advance } from '../js/core/engine.js';
+import { initState, advance, unlockWorld } from '../js/core/engine.js';
 import { depart, worldSouvenirIds } from '../js/core/trip.js';
 import { worldProbabilities, pickWorld } from '../js/core/world.js';
 import { mulberry32 } from '../js/core/rng.js';
 import { composePostcard, parseCardId } from '../js/ui/composer.js';
 import w1 from '../data/worlds/w1_jurassic.json';
+import w2 from '../data/worlds/w2_block.json';
+import w5 from '../data/worlds/w5_micro.json';
 import itemsJson from '../data/items.json';
 
 const H = 3600_000;
@@ -136,5 +138,97 @@ describe('明信片合成', () => {
     const d1 = composePostcard('w1-camp-look', CTX, { dateTs: T0 });
     const d2 = composePostcard('w1-camp-look', CTX, { dateTs: T0 + 24 * H });
     expect(d1).not.toBe(d2);
+  });
+});
+
+/* ---------------- M3 扩展：世界门控 × 装备策略 × 三皮肤 ---------------- */
+
+describe('M3 装备组合稳定改变世界选择', () => {
+  const FULL = { worlds: [w1, w2, w5], items: itemsDb };
+
+  function freshFull() {
+    const s = fresh();
+    s.saveId = 'sd-m3';
+    return s;
+  }
+
+  it('同 saveId+tripNo+行李：重放恒定（含跨世界抽取）', () => {
+    const a = freshFull();
+    const b = freshFull();
+    a.unlocked = b.unlocked = ['w2', 'w5'];
+    a.tripsDone = b.tripsDone = 5;
+    const ra = depart(a, T0, FULL);
+    const rb = depart(b, T0, FULL);
+    expect(rb.trip).toEqual(ra.trip);
+  });
+
+  it('罗盘改变世界抽取分布（100 次确定性采样）', () => {
+    const count = (luggage) => {
+      const hits = { w1: 0, w2: 0, w5: 0 };
+      for (let i = 0; i < 100; i++) {
+        const s = freshFull();
+        s.unlocked = ['w2', 'w5'];
+        s.tripsDone = i;
+        s.luggage = { ...s.luggage, ...luggage };
+        depart(s, T0, FULL);
+        hits[s.trip.worldId]++;
+      }
+      return hits;
+    };
+    const plain = count({});                          // 三世界均 1/3
+    const block = count({ compass: 'compass-block' }); // w2 概率 0.6
+    expect(plain.w2).toBeGreaterThan(15);
+    expect(plain.w5).toBeGreaterThan(15);
+    expect(block.w2).toBeGreaterThan(plain.w2);
+    expect(block.w2).toBeGreaterThanOrEqual(45);
+    expect(block.w5).toBeLessThan(plain.w5);
+  });
+
+  it('未解锁付费世界：出发永远落在家世界（30 种子）', () => {
+    for (let i = 0; i < 30; i++) {
+      const s = freshFull();
+      s.tripsDone = i;
+      depart(s, T0, FULL);
+      expect(s.trip.worldId).toBe('w1');
+    }
+  });
+
+  it('unlockWorld(w5) 扣化石生效，W5 进入可去池', () => {
+    const s = freshFull();
+    s.fossils = 8;
+    const r = unlockWorld(s, 'w5', FULL);
+    expect(r.ok).toBe(true);
+    expect(s.fossils).toBe(0);
+    expect(s.unlocked).toContain('w5');
+    expect(unlockWorld(s, 'w5', FULL).reason).toBe('owned');
+    let saw5 = 0;
+    for (let i = 0; i < 100; i++) {
+      const x = freshFull();
+      x.unlocked = ['w5'];
+      x.tripsDone = i;
+      depart(x, T0, FULL);
+      if (x.trip.worldId === 'w5') saw5++;
+    }
+    expect(saw5).toBeGreaterThan(25); // w1+w5 各半
+  });
+});
+
+describe('M3 三皮肤明信片（真实数据）', () => {
+  const FULL = { worlds: [w1, w2, w5] };
+
+  it('W2 像素 / W5 显微镜 / W1 水彩 分发正确', () => {
+    const px = composePostcard('w2-oak-look', FULL, { dateTs: T0 });
+    expect(px).toContain('像素橡林');
+    expect(px).toContain('stroke="#2b2620" stroke-width="4"');
+    const mc = composePostcard('w5-tardigrade-tardi', FULL, { dateTs: T0 });
+    expect(mc).toContain('水熊虫泉');
+    expect(mc).toContain('clipPath');
+    const wc = composePostcard('w1-camp-look', FULL, { dateTs: T0 });
+    expect(wc).toContain('rx="10"');
+  });
+
+  it('worldSouvenirIds：grid 世界取瓦片池（W2=13 / W5=7）', () => {
+    expect(worldSouvenirIds(w2)).toHaveLength(13);
+    expect(worldSouvenirIds(w5)).toHaveLength(7);
   });
 });

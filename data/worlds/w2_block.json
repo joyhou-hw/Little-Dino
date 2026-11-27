@@ -1,0 +1,234 @@
+{
+  "id": "w2",
+  "name": "方块世界",
+  "unlockCost": 8,
+  "duration": { "min": 6, "max": 24, "unit": "h" },
+  "stamina": { "terrainMul": 1.2, "model": "stamina" },
+  "map": {
+    "gen": "grid",
+    "start": "hub",
+    "grid": { "w": 4, "h": 4 },
+    "edges": { "minCost": 6, "maxCost": 16 },
+    "terrains": [
+      { "terrain": "plain", "weight": 3 },
+      { "terrain": "forest", "weight": 2 },
+      { "terrain": "rocky", "weight": 1.5 },
+      { "terrain": "mountain", "weight": 1 }
+    ],
+    "tiles": [
+      {
+        "id": "hub",
+        "name": "粒子营地",
+        "weight": 0.3,
+        "souvenirs": [],
+        "events": [
+          "用小方块垒了一张桌子，摆在营地正中央。",
+          "像素蝴蝶停在帐篷顶上，一动不动。"
+        ],
+        "postcardBg": "px-hub",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "oak",
+        "name": "像素橡林",
+        "weight": 2,
+        "souvenirs": ["pixel-apple"],
+        "events": [
+          "树是整整齐齐的方块，连树荫都是方的。",
+          "摘下一颗像素苹果，咬一口嘎嘣脆。"
+        ],
+        "postcardBg": "px-oak",
+        "poses": ["look", "wave", "look@night"]
+      },
+      {
+        "id": "mine",
+        "name": "矿石洞窟",
+        "weight": 1.5,
+        "souvenirs": ["red-stone", "moon-stone"],
+        "events": [
+          "矿壁上嵌着亮晶晶的方块，敲一块下来留念。",
+          "洞窟深处传来矿车咣当咣当的回声。"
+        ],
+        "postcardBg": "px-mine",
+        "poses": ["look", "wave", "sleep"]
+      },
+      {
+        "id": "lake",
+        "name": "像素湖",
+        "weight": 2,
+        "souvenirs": ["blue-gem"],
+        "events": [
+          "湖面蓝得像一整块玻璃，丢颗石子会荡开方形的涟漪。",
+          "对岸的山倒映在湖里，切成了一格一格。"
+        ],
+        "postcardBg": "px-lake",
+        "poses": ["look", "wave", "look@night"]
+      },
+      {
+        "id": "wheat",
+        "name": "麦浪梯田",
+        "weight": 1,
+        "souvenirs": ["wheat-bundle"],
+        "events": [
+          "金色的麦田一垄一垄，像铺开的琴键。",
+          "风一吹，整片梯田哗啦啦地翻了个身。"
+        ],
+        "postcardBg": "px-wheat",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "mushroom",
+        "name": "蘑菇谷",
+        "weight": 1.5,
+        "souvenirs": ["mushroom-cap"],
+        "events": [
+          "蘑菇大得能当伞，红伞面白斑点。",
+          "夜里的蘑菇会发微光，谷里一片星星点点。"
+        ],
+        "postcardBg": "px-mushroom",
+        "poses": ["look", "wave", "sleep@night"]
+      },
+      {
+        "id": "red-sand",
+        "name": "红沙丘",
+        "weight": 1,
+        "souvenirs": ["red-sand-bottle"],
+        "events": [
+          "沙子红得像烤过一样，踩上去烫脚丫。",
+          "装一小瓶红沙，摇一摇沙沙响。"
+        ],
+        "postcardBg": "px-sand",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "ice-peak",
+        "name": "冰刺峰",
+        "weight": 1,
+        "souvenirs": ["ice-shard"],
+        "events": [
+          "冰凌一根根竖着长，像巨大的白刺猬。",
+          "呼出的气都变成小小的白方块。"
+        ],
+        "postcardBg": "px-ice",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "lava",
+        "name": "熔岩裂隙",
+        "weight": 0.6,
+        "souvenirs": ["lava-crumb"],
+        "events": [
+          "裂隙里橙红色的岩浆缓缓流动，热浪扑面。",
+          "小心地跨过石桥，脚下是亮晶晶的熔岩湖。"
+        ],
+        "postcardBg": "px-lava",
+        "poses": ["look", "fire", "fire@night"]
+      },
+      {
+        "id": "sky-isle",
+        "name": "浮空岛",
+        "weight": 0.8,
+        "souvenirs": ["float-rock"],
+        "events": [
+          "小岛悬浮在云海里，底下垂着长长的石根。",
+          "从岛边往下看，云朵软得像棉花糖。"
+        ],
+        "postcardBg": "px-sky",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "bamboo",
+        "name": "翠竹林",
+        "weight": 1.5,
+        "souvenirs": ["bamboo-flute"],
+        "events": [
+          "竹子一节一节往上长，风过时沙沙作响。",
+          "捡了一段竹节，在指间敲出清脆的声音。"
+        ],
+        "postcardBg": "px-bamboo",
+        "poses": ["look", "wave", "sleep"]
+      },
+      {
+        "id": "prairie",
+        "name": "原野",
+        "weight": 1.2,
+        "souvenirs": [],
+        "events": [
+          "一望无际的绿色平原，方块草整整齐齐。",
+          "躺在草地上，云朵一格一格地飘过去。"
+        ],
+        "postcardBg": "px-prairie",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "cross",
+        "name": "路口驿站",
+        "weight": 0.8,
+        "souvenirs": [],
+        "events": [
+          "四条小路在这里交汇，路牌画着小小的方块箭头。",
+          "在驿站的木凳上歇了歇脚。"
+        ],
+        "postcardBg": "px-cross",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "grove",
+        "name": "浆果丛",
+        "weight": 1.2,
+        "souvenirs": ["berry-basket"],
+        "events": [
+          "红浆果一串一串挂在枝头，甜丝丝的。",
+          "采了满满一小篮，手指都染成了紫色。"
+        ],
+        "postcardBg": "px-grove",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "cliff",
+        "name": "峭壁小径",
+        "weight": 1,
+        "souvenirs": [],
+        "events": [
+          "贴着崖壁的小路窄窄的，下面是深深的谷。",
+          "山风呼呼地吹，尾巴紧紧卷成一团。"
+        ],
+        "postcardBg": "px-cliff",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "pond",
+        "name": "鹅卵石滩",
+        "weight": 1,
+        "souvenirs": ["pebble-set"],
+        "events": [
+          "鹅卵石圆圆扁扁，挑了三颗最顺眼的。",
+          "浅滩的水清得能数清石头上的纹路。"
+        ],
+        "postcardBg": "px-pond",
+        "poses": ["look", "wave"]
+      }
+    ]
+  },
+  "souvenirs": {
+    "pixel-apple": { "name": "像素苹果" },
+    "red-stone": { "name": "赤晶石" },
+    "moon-stone": { "name": "月光石" },
+    "blue-gem": { "name": "湖蓝晶" },
+    "wheat-bundle": { "name": "金色麦束" },
+    "mushroom-cap": { "name": "蘑菇小伞" },
+    "red-sand-bottle": { "name": "红沙小瓶" },
+    "ice-shard": { "name": "冰刺晶体" },
+    "lava-crumb": { "name": "熔岩碎屑" },
+    "float-rock": { "name": "浮空岩块" },
+    "bamboo-flute": { "name": "竹节短笛" },
+    "berry-basket": { "name": "浆果藤篮" },
+    "pebble-set": { "name": "鹅卵石组" }
+  },
+  "weights": { "base": 10, "season": {}, "compass": {} },
+  "features": { "dayNight": true, "companions": false, "climateGear": false, "timeScale": 1 },
+  "dayNight": { "dayStart": 6, "dayEnd": 18, "nightMul": 2 },
+  "cardStyle": { "skin": "pixel", "frame": "block" },
+  "stamp": "block-stamp",
+  "title": "方块大地"
+}

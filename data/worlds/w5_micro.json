@@ -1,0 +1,127 @@
+{
+  "id": "w5",
+  "name": "微观世界",
+  "unlockCost": 8,
+  "duration": { "min": 1, "max": 6, "unit": "h" },
+  "stamina": { "terrainMul": 0.8, "model": "stamina" },
+  "map": {
+    "gen": "static",
+    "start": "home",
+    "nodes": [
+      {
+        "id": "home",
+        "name": "草茎露营地",
+        "souvenirs": [],
+        "events": [
+          "露营地搭在一根倒伏的草茎下，风一吹满帐篷都是青草味。",
+          "把背包挂在小树枝上，晃晃悠悠。"
+        ],
+        "postcardBg": "mc-home",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "grass",
+        "name": "草叶森林",
+        "souvenirs": ["leaf-boat"],
+        "events": [
+          "巨大的草叶遮天蔽日，露水顺着叶脉滚成小溪。",
+          "顺着一片落下的草叶滑了好远，像坐滑梯。"
+        ],
+        "postcardBg": "mc-grass",
+        "poses": ["look", "wave", "sleep"]
+      },
+      {
+        "id": "dew",
+        "name": "露珠湖",
+        "souvenirs": ["dewdrop"],
+        "events": [
+          "整颗露珠就是一面凸透镜，里面的世界都弯弯的。",
+          "小心翼翼绕过露珠湖，湖面圆得像满月。"
+        ],
+        "postcardBg": "mc-dew",
+        "poses": ["look", "wave", "soak"]
+      },
+      {
+        "id": "fungus",
+        "name": "菌盖凉亭",
+        "souvenirs": ["spore-print"],
+        "events": [
+          "蘑菇伞盖下干燥又凉爽，是个躲雨的好地方。",
+          "孢子像细雪一样从伞沿飘下来。"
+        ],
+        "postcardBg": "mc-fungus",
+        "poses": ["look", "wave", "sleep"]
+      },
+      {
+        "id": "moss",
+        "name": "苔藓原野",
+        "souvenirs": ["moss-ball"],
+        "events": [
+          "整片原野软乎乎的，一步一个深深的小坑。",
+          "苔藓的绒毛比尾巴还软，躺下就不想起来。"
+        ],
+        "postcardBg": "mc-moss",
+        "poses": ["look", "wave", "sleep"]
+      },
+      {
+        "id": "feather",
+        "name": "羽毛山",
+        "souvenirs": ["down-fluff"],
+        "events": [
+          "一根落下的羽毛立在原野上，像一座白色的山。",
+          "爬上羽枝远眺，风吹得羽毛山轻轻摇晃。"
+        ],
+        "postcardBg": "mc-feather",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "pollen",
+        "name": "花粉小径",
+        "souvenirs": ["pollen-gold"],
+        "events": [
+          "花粉铺成的小径金灿灿的，每一步都扬起金雾。",
+          "花蕊像柔软的金色山坡，散着甜香。"
+        ],
+        "postcardBg": "mc-pollen",
+        "poses": ["look", "wave"]
+      },
+      {
+        "id": "tardigrade",
+        "name": "水熊虫泉",
+        "souvenirs": ["tardi-friend"],
+        "events": [
+          "泉边遇到一只胖乎乎的水熊虫，慢吞吞地挥了挥爪。",
+          "水熊虫八只小短脚踩过水膜，稳稳当当。"
+        ],
+        "postcardBg": "mc-spring",
+        "poses": ["look", "wave", "tardi"]
+      }
+    ],
+    "edges": [
+      { "a": "home", "b": "grass", "terrain": "forest", "cost": 3 },
+      { "a": "home", "b": "dew", "terrain": "plain", "cost": 4 },
+      { "a": "home", "b": "moss", "terrain": "forest", "cost": 4 },
+      { "a": "home", "b": "pollen", "terrain": "plain", "cost": 3 },
+      { "a": "grass", "b": "fungus", "terrain": "forest", "cost": 3 },
+      { "a": "grass", "b": "dew", "terrain": "plain", "cost": 4 },
+      { "a": "dew", "b": "tardigrade", "terrain": "rocky", "cost": 5 },
+      { "a": "moss", "b": "tardigrade", "terrain": "rocky", "cost": 4 },
+      { "a": "pollen", "b": "feather", "terrain": "mountain", "cost": 4 },
+      { "a": "fungus", "b": "moss", "terrain": "forest", "cost": 3 }
+    ]
+  },
+  "souvenirs": {
+    "leaf-boat": { "name": "草叶小船" },
+    "dewdrop": { "name": "凌晨露珠" },
+    "spore-print": { "name": "孢子印鉴" },
+    "moss-ball": { "name": "苔藓绒球" },
+    "down-fluff": { "name": "绒羽一朵" },
+    "pollen-gold": { "name": "金色花粉" },
+    "tardi-friend": { "name": "水熊虫之友" }
+  },
+  "weights": { "base": 10, "season": {}, "compass": {} },
+  "features": { "dayNight": false, "companions": false, "climateGear": false, "timeScale": 24 },
+  "cardStyle": { "skin": "micro", "frame": "scale" },
+  "stamp": "micro-stamp",
+  "title": "露珠之下"
+}

@@ -3,7 +3,7 @@
  * 无游戏循环：打开页面 / 切回标签页 / 每分钟唤醒 → advance 结算 → 存档 → 渲染。
  * 静态数据：data/items.json + data/worlds/*.json（fetch 失败降级为空列表，旅行暂不可用）。
  */
-import { initState, advance, harvestClover, digPit } from './core/engine.js';
+import { initState, advance, harvestClover, digPit, buyItem, unlockWorld } from './core/engine.js';
 import { depart as departTrip } from './core/trip.js';
 import { mulberry32 } from './core/rng.js';
 import { load, save } from './save/store.js';
@@ -23,14 +23,15 @@ async function fetchJson(url) {
 
 let ITEMS = { items: [], starterKit: {} };
 let WORLDS = [];
-try {
-  const [items, w1] = await Promise.all([
-    fetchJson('data/items.json'),
-    fetchJson('data/worlds/w1_jurassic.json'),
+{
+  const WORLD_FILES = ['w1_jurassic.json', 'w2_block.json', 'w5_micro.json'];
+  const [items, ...worlds] = await Promise.all([
+    fetchJson('data/items.json').catch(() => null),
+    ...WORLD_FILES.map((f) => fetchJson('data/worlds/' + f).catch(() => null)),
   ]);
-  ITEMS = items;
-  WORLDS = [w1];
-} catch { /* 数据缺失：庭院日常可玩，旅行出发禁用 */ }
+  if (items) ITEMS = items;
+  WORLDS = worlds.filter(Boolean); // 缺文件降级：已有世界照常可玩
+}
 
 const itemsDb = {};
 for (const it of ITEMS.items) itemsDb[it.id] = it;
@@ -115,6 +116,32 @@ const actions = {
     state.mail = null;
     save(state);
     renderAll();
+  },
+  /** 商店购买装备（三叶草付账） */
+  buy(itemId) {
+    const r = buyItem(state, itemId, itemsDb);
+    if (!r.ok) {
+      toast(r.reason === 'poor' ? '三叶草不够啦，先去庭院收一收' : '这件商品下架了');
+      return r;
+    }
+    save(state);
+    renderStatusBar(statusEl, state);
+    renderRoute();
+    return r;
+  },
+  /** 化石碎片解锁世界（W2/W5 等付费世界；W1 恒免费） */
+  unlock(worldId) {
+    const r = unlockWorld(state, worldId, ctx);
+    if (!r.ok) {
+      toast(r.reason === 'poor'
+        ? `化石碎片不够（沙坑每日可挖 0~3 枚）`
+        : r.reason === 'owned' ? '这个世界已经解锁过了' : '这个 world 不需要解锁');
+      return r;
+    }
+    save(state);
+    renderAll();
+    toast('新世界解锁！小恐龙迫不及待想去看看');
+    return r;
   },
 };
 

@@ -9,7 +9,8 @@
  */
 import { mulberry32, hashSeed, weightedPick, randRange, chance } from './rng.js';
 import { buildAdj, dijkstra } from './graph.js';
-import { pickWorld } from './world.js';
+import { pickWorld, dayNightOpts, dayPhase } from './world.js';
+import { expandGrid } from './mapgen.js';
 
 const HOUR = 3600_000;
 const MIN = 60_000;
@@ -37,11 +38,30 @@ export const HOME_WORLD = 'w1';
 
 const DEFAULT_POSES = ['look', 'wave', 'sleep'];
 
+/** 姿势抽取（M3 昼夜）：夜时优先带 @night 的姿势，无则回落白天姿势（明信片不标夜） */
+function pickPose(rng, poses, night) {
+  const pool = poses?.length ? poses : DEFAULT_POSES;
+  if (night) {
+    const nights = pool.filter((p) => p.endsWith('@night'));
+    if (nights.length) return pickFrom(rng, nights);
+  }
+  const days = pool.filter((p) => !p.endsWith('@night'));
+  return pickFrom(rng, days.length ? days : pool);
+}
+
+/** 网格世界（map.gen="grid"）按种子展开成标准 nodes/edges 图 */
+function resolveMap(world, seed) {
+  if (world.map?.gen === 'grid') {
+    return expandGrid(world.map, hashSeed(seed + ':map:' + world.id));
+  }
+  return world.map;
+}
+
 /* ---------------- 工具 ---------------- */
 
-function nodeMap(world) {
+function nodeMap(map) {
   const m = {};
-  for (const n of world.map.nodes) m[n.id] = n;
+  for (const n of map.nodes) m[n.id] = n;
   return m;
 }
 
@@ -60,11 +80,14 @@ export function souvenirChance(luggage, itemsDb) {
 /**
  * 沿 route 逐边模拟，产出事件序列（绝对时间戳，严格递增）。
  * 体力：每边消耗 cost × 地形系数 × terrainMul；不足则先休息 3h（恢复满值）。
+ * 昼夜（M3）：世界 features.dayNight 开启时，夜间节点事件概率 × nightMul
+ *             （拍照/特产判定；夜姿势 cardId 带 @night 后缀）。
  */
-function simulateRoute(rng, world, route, opts) {
+function simulateRoute(rng, world, map, route, opts) {
   const { departAt, staminaMax, terrainMul, souvChance } = opts;
-  const adj = buildAdj(world.map);
-  const nodes = nodeMap(world);
+  const dn = dayNightOpts(world); // null = 该世界不启用昼夜
+  const adj = buildAdj(map);
+  const nodes = nodeMap(map);
   const events = [{ at: departAt, type: 'depart', payload: { worldId: world.id } }];
   const postcards = [];
   const souvenirs = [];
@@ -88,6 +111,8 @@ function simulateRoute(rng, world, route, opts) {
 
     const node = nodes[to];
     const isDest = i === route.length - 1;
+    const night = dn ? dayPhase(t, dn) === 'night' : false;
+    const mul = night ? (dn.nightMul ?? 2) : 1;
     events.push({ at: t, type: 'arrive', payload: { node: to, name: node.name } });
 
     // 节点期间的风味小事（停留中发生）
@@ -98,15 +123,15 @@ function simulateRoute(rng, world, route, opts) {
         payload: { node: to, text: pickFrom(rng, node.events) },
       });
     }
-    // 特产：每到访节点判定一次（护符加成）
-    if (node.souvenirs?.length && chance(rng, souvChance)) {
+    // 特产：每到访节点判定一次（护符加成；夜间 ×nightMul）
+    if (node.souvenirs?.length && chance(rng, Math.min(0.95, souvChance * mul))) {
       const id = pickFrom(rng, node.souvenirs);
       souvenirs.push(id);
       events.push({ at: t + 30 * MIN, type: 'souvenir', payload: { id } });
     }
-    // 拍照：目的地必有 1 张；中途节点 45%
-    if (isDest || chance(rng, MID_PHOTO_CHANCE)) {
-      const pose = pickFrom(rng, node.poses ?? DEFAULT_POSES);
+    // 拍照：目的地必有 1 张；中途节点 45%（夜间 ×nightMul）
+    if (isDest || chance(rng, Math.min(0.95, MID_PHOTO_CHANCE * mul))) {
+      const pose = pickPose(rng, node.poses, night);
       const cardId = `${world.id}-${to}-${pose}`;
       postcards.push(cardId);
       events.push({ at: t + 48 * MIN, type: 'photo', payload: { cardId } });
@@ -116,9 +141,8 @@ function simulateRoute(rng, world, route, opts) {
   return { events, endMs: t, postcards, souvenirs };
 }
 
-/** 完整旅行预计算 */
-function planTrip(rng, world, luggage, itemsDb, departAt) {
-  const map = world.map;
+/** 完整旅行预计算（map 为已展开的静态图：static 原样 / grid 程序化展开） */
+function planTrip(rng, world, map, luggage, itemsDb, departAt) {
   const start = map.start ?? 'camp';
   const bento = luggage?.bento ? itemsDb[luggage.bento] : null;
   const staminaMax = 100 + (bento?.stamina ?? 0);
@@ -134,7 +158,7 @@ function planTrip(rng, world, luggage, itemsDb, departAt) {
   // 直达路线
   const direct = dijkstra(map, start, dest.id);
   let route = direct.path;
-  let sim = simulateRoute(rng, world, route, opts);
+  let sim = simulateRoute(rng, world, map, route, opts);
 
   // 绕路：35% 抽一个绕路点（camp→wp→dest 两段最短路拼接，允许途经重复节点）
   if (rng() < DETOUR_CHANCE) {
@@ -145,7 +169,7 @@ function planTrip(rng, world, luggage, itemsDb, departAt) {
       const l2 = dijkstra(map, wp.id, dest.id);
       if (l1 && l2) {
         const wayRoute = l1.path.concat(l2.path.slice(1));
-        const waySim = simulateRoute(rng, world, wayRoute, opts);
+        const waySim = simulateRoute(rng, world, map, wayRoute, opts);
         if (waySim.endMs - departAt <= targetMs) {
           route = wayRoute;
           sim = waySim;
@@ -174,10 +198,10 @@ function planTrip(rng, world, luggage, itemsDb, departAt) {
 
 /** 空行李兜底：附近散步（1~2h，最近节点，60% 一张明信片，35% 一件特产） */
 function planWalk(rng, world, departAt) {
-  const map = world.map;
+  const map = resolveMap(world, 0); // 散步只在静态家世界，0 种子恒定
   const start = map.start ?? 'camp';
   const adj = buildAdj(map);
-  const nodes = nodeMap(world);
+  const nodes = nodeMap(map);
   const durationMs = randRange(rng, WALK_MIN_MS, WALK_MAX_MS);
   const arriveAt = departAt + Math.floor(durationMs * 0.45);
 
@@ -254,11 +278,12 @@ export function depart(state, now, ctx) {
 
   let trip;
   if (hasBento) {
-    const world = pickWorld(rng, ctx.worlds, luggage, ctx.items);
+    const world = pickWorld(rng, ctx.worlds, luggage, ctx.items, state.unlocked ?? []);
     if (!world) return { ok: false, reason: 'no-world' };
     state.inventory[bentoId] -= 1;
     if (state.inventory[bentoId] <= 0) delete state.inventory[bentoId];
-    trip = planTrip(rng, world, luggage, ctx.items, now);
+    const map = resolveMap(world, seed); // grid 世界按种子展开（与主 rng 解耦，重放恒定）
+    trip = planTrip(rng, world, map, luggage, ctx.items, now);
   } else {
     const world = ctx.worlds.find((w) => w.id === HOME_WORLD) ?? ctx.worlds[0];
     trip = planWalk(rng, world, now);
@@ -269,10 +294,11 @@ export function depart(state, now, ctx) {
   return { ok: true, trip };
 }
 
-/** 某世界的全部特产 id（去重） */
+/** 某世界的全部特产 id（去重；static 图取 nodes，grid 图取 tiles 池） */
 export function worldSouvenirIds(world) {
   const set = new Set();
-  for (const n of world.map.nodes) for (const id of n.souvenirs ?? []) set.add(id);
+  const list = world.map?.nodes ?? world.map?.tiles ?? [];
+  for (const n of list) for (const id of n.souvenirs ?? []) set.add(id);
   return [...set];
 }
 
