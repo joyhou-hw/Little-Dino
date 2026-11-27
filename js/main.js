@@ -182,3 +182,8 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pageshow', onWake);
 setInterval(onWake, 60_000); // 在线期间温和刷新草成熟态（无高频游戏循环）
+
+/* ---------- PWA：注册 Service Worker（相对路径，兼容子路径部署） ---------- */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
