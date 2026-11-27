@@ -46,6 +46,21 @@ export function badgeHtml(n) {
 }
 
 /** 顶部轻提示（唯一的文字反馈通道，1.8s 自动消失） */
+/** 人类可读时间：今天 15:30 / 明天 08:12 / 11-27 15:30 */
+export function fmtTime(ts) {
+  if (ts == null || !Number.isFinite(ts)) return '';
+  const d = new Date(ts);
+  const p = (n) => String(n).padStart(2, '0');
+  const hm = `${p(d.getHours())}:${p(d.getMinutes())}`;
+  const now = new Date();
+  const sameDay = (a, b) =>
+    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  if (sameDay(d, now)) return `今天 ${hm}`;
+  const tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  if (sameDay(d, tm)) return `明天 ${hm}`;
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${hm}`;
+}
+
 export function toast(msg) {
   const t = document.createElement('div');
   t.className = 'toast';

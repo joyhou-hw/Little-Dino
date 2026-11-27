@@ -59,7 +59,7 @@ describe('save / load', () => {
 });
 
 describe('migrate 版本迁移', () => {
-  it('v0 → v1：补 ver、clovers 数字数组包对象、补默认字段', () => {
+  it('v0 → 当前（链式）：补 ver、clovers 数字数组包对象、补默认字段', () => {
     const v0 = {
       saveId: 'sd-old',
       lastSeen: 12345,
@@ -67,7 +67,7 @@ describe('migrate 版本迁移', () => {
       purse: 9,
     };
     const m = migrate(v0);
-    expect(m.ver).toBe(1);
+    expect(m.ver).toBe(SCHEMA_VER);
     expect(m.saveId).toBe('sd-old');
     expect(m.purse).toBe(9);
     expect(m.clovers).toHaveLength(20);
@@ -75,6 +75,35 @@ describe('migrate 版本迁移', () => {
     expect(m.clovers[3]).toEqual({ readyAt: 0 });
     expect(m.pit).toEqual({ lastDigDay: null });
     expect(m.trip).toBeNull();
+    expect(m.souvenirs).toEqual({});
+    expect(m.mail).toBeNull();
+  });
+
+  it('v1 → v2：补 souvenirs / mail，保留 v1 字段', () => {
+    const v1 = {
+      ver: 1,
+      saveId: 'sd-v1',
+      lastSeen: 5,
+      longGone: false,
+      clovers: Array(20).fill({ readyAt: 0 }),
+      purse: 3,
+      fossils: 2,
+      pit: { lastDigDay: '2026-11-1' },
+      trip: null,
+      inventory: { 'bento-plain': 1 },
+      luggage: null,
+      album: { 'w1-fern-field-look': { n: 2, firstAt: 99 } },
+      stamps: [],
+      tripsDone: 4,
+    };
+    const m = migrate(v1);
+    expect(m.ver).toBe(2);
+    expect(m.souvenirs).toEqual({});
+    expect(m.mail).toBeNull();
+    expect(m.saveId).toBe('sd-v1');
+    expect(m.album).toEqual({ 'w1-fern-field-look': { n: 2, firstAt: 99 } });
+    expect(m.tripsDone).toBe(4);
+    expect(m.inventory).toEqual({ 'bento-plain': 1 });
   });
 
   it('当前版本直通（不改动）', () => {
@@ -118,7 +147,19 @@ describe('Base64 存档码', () => {
     const v0 = { saveId: 'sd-old', lastSeen: 1, clovers: [] };
     const bad = 'TD1.' + Buffer.from(JSON.stringify(v0), 'utf8').toString('base64');
     const m = importCode(bad);
-    expect(m.ver).toBe(1);
+    expect(m.ver).toBe(SCHEMA_VER);
     expect(m.clovers).toHaveLength(20);
+  });
+
+  it('导入 v1 存档码自动迁移到 v2', () => {
+    const v1 = {
+      ver: 1, saveId: 'sd-v1c', lastSeen: 8, clovers: [{ readyAt: 1 }],
+      purse: 0, pit: { lastDigDay: null }, trip: null, album: {}, stamps: [], tripsDone: 0,
+    };
+    const code = 'TD1.' + Buffer.from(JSON.stringify(v1), 'utf8').toString('base64');
+    const m = importCode(code);
+    expect(m.ver).toBe(2);
+    expect(m.souvenirs).toEqual({});
+    expect(m.mail).toBeNull();
   });
 });

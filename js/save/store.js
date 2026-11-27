@@ -10,7 +10,7 @@ import { SCHEMA_VER } from '../core/engine.js';
 
 const KEY = 'travel-dino-save';
 const SNAP_KEY = 'travel-dino-snap';
-const CODE_PREFIX = 'TD1.'; // 存档码前缀（版本随 SCHEMA_VER 提升）
+const CODE_PREFIX = 'TD1.'; // 稳定 magic 标识（不随 SCHEMA_VER 提升，保证存档码跨版本可导）
 
 /** 可注入存储（Node/Vitest 无 localStorage） */
 let storage = (typeof localStorage !== 'undefined') ? localStorage : null;
@@ -66,7 +66,7 @@ export function migrate(data) {
   if (v > SCHEMA_VER) throw new Error('save from newer version');
   if (v === 0) d = migrateV0to1(d);
   v = d.ver;
-  // 后续：if (v === 1) d = migrateV1to2(d); ...
+  if (v === 1) d = migrateV1to2(d);
   return d;
 }
 
@@ -90,6 +90,16 @@ function migrateV0to1(d) {
     album: d.album ?? {},
     stamps: d.stamps ?? [],
     tripsDone: d.tripsDone ?? 0,
+  };
+}
+
+/** v1 → v2：M2 旅行闭环新增 特产累计 / 未读来信 字段 */
+function migrateV1to2(d) {
+  return {
+    ...d,
+    ver: 2,
+    souvenirs: d.souvenirs ?? {},
+    mail: d.mail ?? null,
   };
 }
 

@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": "bento-plain",
+      "name": "三叶草便当",
+      "slot": "bento",
+      "price": 100,
+      "stamina": 20,
+      "desc": "塞得满满的三叶草便当，体力上限 +20。"
+    },
+    {
+      "id": "bento-hearty",
+      "name": "满分便当",
+      "slot": "bento",
+      "price": 260,
+      "stamina": 60,
+      "desc": "煎蛋卷摆成小星星，体力上限 +60。"
+    },
+    {
+      "id": "compass-rusty",
+      "name": "生锈罗盘",
+      "slot": "compass",
+      "price": 300,
+      "desc": "指针晃晃悠悠，去哪儿全看缘分。"
+    },
+    {
+      "id": "compass-leaf",
+      "name": "叶纹罗盘",
+      "slot": "compass",
+      "price": 800,
+      "weights": { "w1": 3.0 },
+      "desc": "蕨脉纹路指向初始之森：侏罗纪概率 ×3。"
+    },
+    {
+      "id": "charm-clover",
+      "name": "四叶护符",
+      "slot": "charm",
+      "price": 500,
+      "souvenirChance": 0.15,
+      "desc": "小小幸运：捡到特产的概率 +15%。"
+    },
+    {
+      "id": "gear-parka",
+      "name": "极地连帽服",
+      "slot": "protection",
+      "price": 1200,
+      "desc": "为极寒世界准备的厚外套（未来世界准入装备）。"
+    },
+    {
+      "id": "travel-log",
+      "name": "旅行手账",
+      "slot": "free",
+      "price": 400,
+      "desc": "记录旅途琐事的小本子（妙笔生花，敬请期待）。"
+    }
+  ],
+  "starterKit": { "bento-plain": 3, "compass-rusty": 1, "charm-clover": 1 }
+}

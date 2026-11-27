@@ -3,14 +3,15 @@
  * 唯一驱动源：advance(state, now)。没有游戏循环，打开页面 / 切回标签页时调用。
  *
  * M1 范围：草重生 / 沙坑冷却 / 补算封顶 24h / 离线超 7 天彩蛋标记。
- * M2 扩展：advance 内追加旅行推进（预计算事件序列回放）与访客结算。
+ * M2 扩展：now ≥ trip.returnAt 时结算归家（settleTrip，绝对时间不吃封顶）。
  *
  * 约定：本模块全部为纯函数（不触碰 DOM / localStorage / Date.now），
  *       由 main.js 注入 now 与 rng —— 便于 Vitest 单测时间快照。
  */
 import { randInt, randRange } from './rng.js';
+import { settleTrip } from './trip.js';
 
-export const SCHEMA_VER = 1;
+export const SCHEMA_VER = 2;
 
 /** 单次补算封顶：24h（requirements §8 时间作弊策略） */
 export const CAP_MS = 24 * 60 * 60 * 1000;
@@ -33,8 +34,9 @@ export function dayKey(ts) {
  * 新档初始化。
  * @param {number} now    注入时间戳
  * @param {() => number} rng  种子化 rng
+ * @param {object} starterKit  新手装备包 { itemId: 数量 }（M2 起随 data/items.json 注入）
  */
-export function initState(now, rng) {
+export function initState(now, rng, starterKit = {}) {
   const clovers = [];
   for (let i = 0; i < CLOVER_SLOTS; i++) {
     // 开局撒种：立即成熟 6 株 + 5min~4h 随机散布（新玩家有东西可收）
@@ -51,23 +53,26 @@ export function initState(now, rng) {
     purse: 0,                // 三叶草货币
     fossils: 0,              // 化石碎片货币
     pit: { lastDigDay: null },// 沙坑：每日一次
-    trip: null,              // M2：预计算旅行
-    inventory: {},           // M3：装备背包
-    luggage: null,           // M3：打包行李
-    album: {},               // M2：明信片图鉴
-    stamps: [],              // M2+：印章
+    trip: null,              // M2：预计算旅行（出发瞬间生成，归家结算后清除）
+    inventory: { ...starterKit }, // 装备背包（含新手包）
+    luggage: null,           // 打包行李（槽位 → 物品 id）
+    album: {},               // M2：明信片图鉴 { cardId: {n, firstAt} }
+    souvenirs: {},           // M2：特产累计 { id: n }
+    stamps: [],              // M2+：世界印章（集齐特产点亮）
+    mail: null,              // M2：未读来信（归家生成，收下后清除）
     tripsDone: 0,
   };
 }
 
 /**
- * 时间结算总入口（M1）。
+ * 时间结算总入口（M1 + M2 旅行结算）。
  * 草的成熟是“绝对时间判断”（readyAt <= now 即可收），不受补算封顶影响；
- * 封顶 delta 供 M2 旅行回放与访客结算使用。离线 7 天以上打彩蛋标记。
+ * 封顶 delta 供后续版本结算使用。旅行归家按绝对时间结算（不吃封顶：
+ * 离线超过 returnAt 多少都会结算，邮件等待玩家回来看）。
  *
  * @returns {object} report 本次结算报告
  */
-export function advance(state, now) {
+export function advance(state, now, ctx = {}) {
   const lastSeen = typeof state.lastSeen === 'number' ? state.lastSeen : now;
   const rawDelta = Math.max(0, now - lastSeen);
   const longGone = rawDelta > EASTER_MS;
@@ -75,6 +80,12 @@ export function advance(state, now) {
 
   state.lastSeen = now;
   if (longGone) state.longGone = true;
+
+  // M2：旅行归家结算（绝对时间）
+  let justReturned = null;
+  if (state.trip && now >= state.trip.returnAt) {
+    justReturned = settleTrip(state, now, ctx);
+  }
 
   const readyCount = state.clovers.reduce(
     (n, c) => n + (c.readyAt <= now ? 1 : 0), 0);
@@ -87,6 +98,10 @@ export function advance(state, now) {
     longGone,                // 本次是否触发彩蛋（庭院渲染用）
     readyCount,              // 当前可收草数
     pitAvailable,            // 今天沙坑是否可挖
+    tripAway: !!state.trip,  // 旅行中（庭院/屋内渲染用）
+    returnsAt: state.trip ? state.trip.returnAt : null, // 预计归家时间
+    justReturned,            // 本次结算的来信（无则 null）
+    mailCount: state.mail ? state.mail.cards.length : 0,
   };
 }
 

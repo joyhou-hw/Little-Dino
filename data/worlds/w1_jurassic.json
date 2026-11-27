@@ -1,0 +1,134 @@
+{
+  "id": "w1",
+  "name": "侏罗纪丛林",
+  "unlockCost": 0,
+  "duration": { "min": 6, "max": 24, "unit": "h" },
+  "stamina": { "terrainMul": 1.5, "model": "stamina" },
+  "map": {
+    "gen": "static",
+    "start": "camp",
+    "nodes": [
+      {
+        "id": "camp",
+        "name": "营地",
+        "souvenirs": [],
+        "events": [
+          "把小帐篷的入口卷好，出发！",
+          "回头看了看家门口的蕨丛，迈开小短腿。"
+        ],
+        "postcardBg": "bg-camp"
+      },
+      {
+        "id": "fern-field",
+        "name": "蕨类平原",
+        "souvenirs": ["fern-frond", "dino-feather"],
+        "events": [
+          "蕨叶比屋顶还高，走在下面像绿色的隧道。",
+          "一滴露水从叶尖掉下来，正好砸在脑门上。",
+          "远处传来悠长的鸟鸣，和课本里的不一样。"
+        ],
+        "postcardBg": "bg-fern"
+      },
+      {
+        "id": "hot-spring",
+        "name": "火山温泉",
+        "souvenirs": ["warm-stone", "sulfur-crystal"],
+        "events": [
+          "泡进温泉，尾巴尖舒服得卷了起来。",
+          "矿物质在泉边结出了亮晶晶的小晶簇。",
+          "热气腾腾，泡得脸颊红扑扑。"
+        ],
+        "postcardBg": "bg-spring",
+        "poses": ["look", "wave", "sleep", "soak"]
+      },
+      {
+        "id": "amber-forest",
+        "name": "琥珀森林",
+        "souvenirs": ["amber-chip", "resin-tear"],
+        "events": [
+          "阳光穿过树脂，整片林子都是蜂蜜色的。",
+          "捡到一小块琥珀，里面封存着一个小小的夏天。",
+          "树影斑驳，连影子都是琥珀色的。"
+        ],
+        "postcardBg": "bg-amber"
+      },
+      {
+        "id": "dino-valley",
+        "name": "恐龙谷",
+        "souvenirs": ["dino-tooth", "tail-feather"],
+        "events": [
+          "大家伙们慢悠悠地散步，一步一步像地震。",
+          "和一只梁龙幼崽比了比个头，输了。",
+          "躲在岩石后面，偷看长脖子的剪影。"
+        ],
+        "postcardBg": "bg-valley"
+      },
+      {
+        "id": "great-fall",
+        "name": "巨瀑布",
+        "souvenirs": ["mist-bottle", "rainbow-pebble"],
+        "events": [
+          "瀑布的声音像一万个鼓一起敲。",
+          "水雾里挂了一道小小的彩虹。",
+          "站在崖边，风把围巾吹成了一面旗子。"
+        ],
+        "postcardBg": "bg-fall"
+      },
+      {
+        "id": "fossil-canyon",
+        "name": "化石峡谷",
+        "souvenirs": ["fossil-fern", "trilobite"],
+        "events": [
+          "岩壁上嵌着远古贝壳的纹路。",
+          "小心地敲下一片石页，像翻开一本石头做的书。",
+          "峡谷的风穿过石缝，呜呜地唱歌。"
+        ],
+        "postcardBg": "bg-canyon"
+      },
+      {
+        "id": "star-hill",
+        "name": "星光高地",
+        "souvenirs": ["star-sand", "glow-moss"],
+        "events": [
+          "爬到山顶时，第一颗星星刚好亮起来。",
+          "萤火虫和星星混在一起，分不清哪个是哪个。",
+          "夜晚的高地凉丝丝的，呼吸都是薄荷味。"
+        ],
+        "postcardBg": "bg-star"
+      }
+    ],
+    "edges": [
+      { "a": "camp", "b": "fern-field", "terrain": "plain", "cost": 10 },
+      { "a": "fern-field", "b": "hot-spring", "terrain": "volcano", "cost": 30 },
+      { "a": "camp", "b": "amber-forest", "terrain": "forest", "cost": 15 },
+      { "a": "amber-forest", "b": "dino-valley", "terrain": "forest", "cost": 20 },
+      { "a": "dino-valley", "b": "great-fall", "terrain": "mountain", "cost": 25 },
+      { "a": "amber-forest", "b": "hot-spring", "terrain": "volcano", "cost": 30 },
+      { "a": "fern-field", "b": "fossil-canyon", "terrain": "rocky", "cost": 20 },
+      { "a": "fossil-canyon", "b": "great-fall", "terrain": "rocky", "cost": 15 },
+      { "a": "dino-valley", "b": "star-hill", "terrain": "mountain", "cost": 20 },
+      { "a": "great-fall", "b": "star-hill", "terrain": "mountain", "cost": 30 }
+    ]
+  },
+  "souvenirs": {
+    "fern-frond": { "name": "蕨叶书签" },
+    "dino-feather": { "name": "蓬松羽毛" },
+    "warm-stone": { "name": "温泉暖石" },
+    "sulfur-crystal": { "name": "硫磺水晶" },
+    "amber-chip": { "name": "琥珀碎片" },
+    "resin-tear": { "name": "树脂泪珠" },
+    "dino-tooth": { "name": "恐龙乳牙" },
+    "tail-feather": { "name": "谷风尾羽" },
+    "mist-bottle": { "name": "水雾小瓶" },
+    "rainbow-pebble": { "name": "彩虹卵石" },
+    "fossil-fern": { "name": "蕨叶化石" },
+    "trilobite": { "name": "三叶虫化石" },
+    "star-sand": { "name": "星光砂" },
+    "glow-moss": { "name": "发光苔藓" }
+  },
+  "weights": { "base": 10, "season": {}, "compass": {} },
+  "features": { "dayNight": false, "companions": false, "climateGear": false },
+  "cardStyle": { "skin": "watercolor", "frame": "plain" },
+  "stamp": "jurassic-stamp",
+  "title": "初始之森"
+}

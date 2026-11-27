@@ -1,8 +1,10 @@
 /**
  * 入口（main.js）
  * 无游戏循环：打开页面 / 切回标签页 / 每分钟唤醒 → advance 结算 → 存档 → 渲染。
+ * 静态数据：data/items.json + data/worlds/*.json（fetch 失败降级为空列表，旅行暂不可用）。
  */
 import { initState, advance, harvestClover, digPit } from './core/engine.js';
+import { depart as departTrip } from './core/trip.js';
 import { mulberry32 } from './core/rng.js';
 import { load, save } from './save/store.js';
 import { currentRouteId, startRouter, navigate, ROUTES } from './ui/scene.js';
@@ -12,10 +14,32 @@ const sceneEl = document.getElementById('scene');
 const statusEl = document.getElementById('status-bar');
 const navEl = document.getElementById('nav-bar');
 
+/* ---------- 静态数据（顶层 await，index.html 为 module） ---------- */
+async function fetchJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url);
+  return r.json();
+}
+
+let ITEMS = { items: [], starterKit: {} };
+let WORLDS = [];
+try {
+  const [items, w1] = await Promise.all([
+    fetchJson('data/items.json'),
+    fetchJson('data/worlds/w1_jurassic.json'),
+  ]);
+  ITEMS = items;
+  WORLDS = [w1];
+} catch { /* 数据缺失：庭院日常可玩，旅行出发禁用 */ }
+
+const itemsDb = {};
+for (const it of ITEMS.items) itemsDb[it.id] = it;
+const ctx = { worlds: WORLDS, items: itemsDb };
+
 /* ---------- 存档与首次结算 ---------- */
 let state = load();
 if (!state) {
-  state = initState(Date.now(), mulberry32((Math.random() * 2 ** 31) | 0));
+  state = initState(Date.now(), mulberry32((Math.random() * 2 ** 31) | 0), ITEMS.starterKit);
   save(state);
   setTimeout(() => toast('欢迎来到小恐龙的庭院'), 400);
 }
@@ -26,7 +50,7 @@ let eggNotified = false;
 function renderRoute() {
   const id = currentRouteId();
   document.title = `${ROUTES[id].title} · 旅行小恐龙`;
-  ROUTES[id].render(sceneEl, state, actions, Date.now());
+  ROUTES[id].render(sceneEl, state, actions, Date.now(), ctx);
   renderNavBar(navEl, id);
 }
 
@@ -54,27 +78,62 @@ const actions = {
     return r;
   },
   touchMailbox() {
-    toast('邮箱空空的，还没有来信');
+    if (state.mail) navigate('album');
+    else toast('邮箱空空的，还没有来信');
   },
   openLuggage() {
     navigate('luggage');
+  },
+  /** 槽位点击循环：空 → 物品1 → 物品2 → … → 空（库存为 0 的装备视为空） */
+  cycleSlot(slot) {
+    if (state.trip) return;
+    const ids = Object.keys(state.inventory)
+      .filter((id) => (state.inventory[id] ?? 0) > 0 && itemsDb[id]?.slot === slot)
+      .sort();
+    const opts = [null, ...ids];
+    const cur = state.luggage?.[slot] ?? null;
+    const idx = opts.indexOf(cur);
+    const next = idx === -1 ? null : opts[(idx + 1) % opts.length];
+    state.luggage = { ...(state.luggage ?? {}), [slot]: next };
+    save(state);
+    renderAll();
+  },
+  /** 出发：带便当去旅行，没带便当附近散步 */
+  depart() {
+    const r = departTrip(state, Date.now(), ctx);
+    if (!r.ok) {
+      toast(r.reason === 'already-away' ? '小恐龙已经在路上啦' : '世界数据没有加载出来，稍后再试');
+      return;
+    }
+    save(state);
+    renderAll();
+    toast(r.trip.walk ? '没带便当，小恐龙只在附近散了个步' : '小恐龙出发啦，一路顺风');
+  },
+  /** 收下未读来信（图鉴已入库，仅清空邮箱红点） */
+  collectMail() {
+    if (!state.mail) return;
+    state.mail = null;
+    save(state);
+    renderAll();
   },
 };
 
 /* ---------- 唤醒结算（唯一驱动源） ---------- */
 function onWake() {
-  const report = advance(state, Date.now());
+  const report = advance(state, Date.now(), ctx);
   save(state);
   renderAll();
   if (report.longGone && !eggNotified) {
     eggNotified = true;
     toast('你离开了好多天…小恐龙给自己戴上了墨镜');
   }
+  if (report.justReturned) {
+    toast(report.mailCount ? '小恐龙回来了！邮箱里有新明信片' : '小恐龙回来了，行程顺利');
+  }
 }
 
 /* ---------- 启动 ---------- */
-advance(state, Date.now()); // 首屏结算（离线补算）
-renderAll();
+onWake(); // 首屏结算（离线补算 + 可能的归家）
 startRouter(renderRoute);
 bindNavBar(navEl, navigate);
 

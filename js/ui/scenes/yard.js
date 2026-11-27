@@ -3,6 +3,7 @@
  * 每日常驻屏：收草 / 挖沙坑 / 邮箱(占位) / 居家小恐龙 / 打包入口。
  * 一屏内完成全部日常操作，无滚动（ui-design §2①）。
  */
+import { fmtTime } from '../widgets.js';
 /** 20 株三叶草的固定坐标（避开小径/小屋/沙坑/邮箱） */
 const CLOVER_SPOTS = [
   [28, 352], [66, 370], [30, 412], [58, 392], [150, 362],
@@ -56,13 +57,20 @@ export function renderYard(el, state, actions, now = Date.now()) {
         <ellipse cx="185" cy="492" rx="4" ry="2.5"/><ellipse cx="215" cy="530" rx="5" ry="3"/>
       </g>
 
-      <!-- 邮箱（M1 占位：无信） -->
+      <!-- 邮箱 -->
       <g class="mailbox" role="button" aria-label="邮箱">
         <rect x="286" y="352" width="10" height="62" rx="4" fill="var(--ill-wood-d)"/>
         <rect x="262" y="326" width="46" height="30" rx="7" fill="var(--ill-mailbox)"/>
         <path d="M258 328 Q285 312 312 328 Z" fill="var(--ill-roof-d)"/>
         <rect x="306" y="330" width="6" height="16" rx="2" fill="var(--ill-flag)"/>
-        <!-- M2：归家信件红点（SVG circle，脉冲动画见 scenes.css .mail-badge） -->
+        <!-- 归家信件红点（脉冲动画 = 白名单#1，见 scenes.css .mail-badge） -->
+        ${state.mail ? `
+        <g class="mail-badge" aria-label="${state.mail.cards.length} 封新来信">
+          <circle cx="260" cy="326" r="8" fill="var(--brand)"/>
+          ${state.mail.cards.length
+            ? `<text x="260" y="330" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">${Math.min(9, state.mail.cards.length)}</text>`
+            : ''}
+        </g>` : ''}
       </g>
 
       <!-- 打包行囊（入口道具） -->
@@ -90,7 +98,16 @@ export function renderYard(el, state, actions, now = Date.now()) {
       <!-- 三叶草田（20 槽） -->
       <g class="clover-field">${CLOVER_SPOTS.map((p, i) => cloverSvg(i, p, state.clovers[i], now)).join('')}</g>
 
-      <!-- 居家小恐龙 -->
+      <!-- 居家小恐龙（旅行中暂时离家：脚印 + 旅行中气泡） -->
+      ${state.trip ? `
+      <g class="dino-spot away" role="button" aria-label="小恐龙旅行中">
+        <ellipse cx="146" cy="338" rx="30" ry="6" fill="#000" opacity=".05"/>
+        <g class="footprints" fill="var(--ill-path-d)" opacity=".55">
+          <ellipse cx="112" cy="330" rx="4" ry="2.5"/><ellipse cx="104" cy="318" rx="4" ry="2.5"/>
+          <ellipse cx="118" cy="306" rx="4" ry="2.5"/><ellipse cx="108" cy="294" rx="4" ry="2.5"/>
+        </g>
+        ${bubbleSvg(146, 242, `旅行中，${fmtTime(state.trip.returnAt)} 左右回来`)}
+      </g>` : `
       <g class="dino-spot" role="button" aria-label="小恐龙">
         <ellipse cx="146" cy="338" rx="34" ry="7" fill="#000" opacity=".08"/>
         <g class="dino" transform="translate(146,336)">
@@ -108,7 +125,7 @@ export function renderYard(el, state, actions, now = Date.now()) {
           <path d="M27 -36 q4 3 8 0" stroke="var(--text)" fill="none" stroke-width="1.6" stroke-linecap="round"/>
         </g>
         ${bubbleSvg(146, 242, bubbleText(now))}
-      </g>
+      </g>`}
     </svg>
   </div>`;
 
@@ -176,8 +193,12 @@ function bind(el, state, actions, now) {
   el.querySelector('.mailbox')?.addEventListener('click', actions.touchMailbox);
   // 打包入口
   el.querySelector('.bag-prop')?.addEventListener('click', actions.openLuggage);
-  // 点小恐龙 → 换一句呢喃
+  // 点小恐龙 → 旅行中跳转打包页查看归期；在家则换一句呢喃
   el.querySelector('.dino-spot')?.addEventListener('click', () => {
+    if (state.trip) {
+      actions.openLuggage();
+      return;
+    }
     nagIdx = (nagIdx + 1 + Math.floor(Math.random() * 2)) % NAGS.length;
     const t = el.querySelector('.bubble-text');
     if (t) t.textContent = NAGS[nagIdx];

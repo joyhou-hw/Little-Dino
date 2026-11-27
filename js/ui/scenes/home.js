@@ -1,8 +1,9 @@
 /**
  * 屋内场景（ui/scenes/home.js）
  * 陪伴屏：按时段活动气泡 + 桌上行囊底条（ui-design §2④）。
- * 点小恐龙仅换一句呢喃——不可干预。
+ * 点小恐龙仅换一句呢喃——不可干预；旅行中恐龙缺席，点提示跳打包页看归期。
  */
+import { fmtTime } from '../widgets.js';
 const HOURS_SAY = [
   [22, '呼呼大睡 Zzz…'], [7, '正在吃早饭，腮帮鼓鼓'], [11, '捧着书打起了盹'],
   [14, '在削一把小木剑，木屑纷飞'], [18, '趴在窗边看远处的山'],
@@ -15,10 +16,21 @@ const NAGS = [
 
 let nagIdx = 0;
 
-export function renderHome(el, state, actions, now = Date.now()) {
+export function renderHome(el, state, actions, now = Date.now(), ctx) {
   const h = new Date(now).getHours();
   const say = HOURS_SAY.find(([from, text]) => h >= from) ?? HOURS_SAY[0];
   const night = h >= 19 || h < 6;
+  const away = !!state.trip;
+  const packedNames = Object.values(state.luggage ?? {})
+    .filter((id) => id && (state.inventory?.[id] ?? 0) > 0)
+    .map((id) => ctx?.items?.[id]?.name ?? id);
+  const trayValue = away
+    ? '小恐龙旅行中，等它回来吧'
+    : packedNames.length
+      ? `已打包：${packedNames.join('、')}`
+      : '空空如也 · 没打包时，小恐龙会从这里拿必需品';
+  const trayMark = away ? '…' : packedNames.length ? String(packedNames.length) : '空';
+  const awaySay = away ? `旅行中，${fmtTime(state.trip.returnAt)} 左右回来` : say[1];
   el.innerHTML = `
   <div class="home-wrap">
     <svg class="home-room" viewBox="0 0 375 460" role="img" aria-label="屋内">
@@ -39,8 +51,17 @@ export function renderHome(el, state, actions, now = Date.now()) {
       <rect x="66" y="364" width="10" height="34" fill="var(--ill-wood-d)"/>
       <rect x="180" y="364" width="10" height="34" fill="var(--ill-wood-d)"/>
       <rect x="108" y="322" width="40" height="30" rx="9" fill="none" stroke="var(--ill-wood-d)" stroke-width="3" stroke-dasharray="6 5"/>
-      <text x="128" y="341" text-anchor="middle" class="tray-mark">空</text>
-      <!-- 小恐龙 -->
+      <text x="128" y="341" text-anchor="middle" class="tray-mark">${trayMark}</text>
+      <!-- 小恐龙（旅行中缺席：脚印 + 归期气泡） -->
+      ${away ? `
+      <g class="dino-spot away" role="button" aria-label="小恐龙旅行中">
+        <ellipse cx="210" cy="372" rx="24" ry="5" fill="#000" opacity=".05"/>
+        <g class="footprints" fill="var(--ill-floor-d)" opacity=".55">
+          <ellipse cx="180" cy="372" rx="4" ry="2.5"/><ellipse cx="170" cy="362" rx="4" ry="2.5"/>
+          <ellipse cx="176" cy="350" rx="4" ry="2.5"/>
+        </g>
+        ${homeBubble(awaySay)}
+      </g>` : `
       <g class="dino-spot" role="button" aria-label="小恐龙">
         <ellipse cx="210" cy="372" rx="32" ry="6" fill="#000" opacity=".08"/>
         <g class="dino" transform="translate(210,370)">
@@ -56,21 +77,31 @@ export function renderHome(el, state, actions, now = Date.now()) {
           <ellipse cx="29" cy="-38" rx="3" ry="2" fill="var(--ill-blush)" opacity=".8"/>
           <path d="M27 -36 q4 3 8 0" stroke="var(--text)" fill="none" stroke-width="1.6" stroke-linecap="round"/>
         </g>
-        <g class="bubble" transform="translate(210, 272)">
-          <rect x="-52" y="-40" width="104" height="32" rx="14" fill="var(--surface)" stroke="var(--border)"/>
-          <path d="M-6 -8 L0 2 L6 -8 Z" fill="var(--surface)"/>
-          <text y="-19" text-anchor="middle" class="bubble-text">${say[1]}</text>
-        </g>
-      </g>
+        ${homeBubble(say[1])}
+      </g>`}
     </svg>
     <div class="tray-bar">
       <span class="tray-label">桌上行囊</span>
-      <span class="tray-value">空空如也 · 没打包时，小恐龙会从这里拿必需品</span>
+      <span class="tray-value">${trayValue}</span>
     </div>
   </div>`;
   el.querySelector('.dino-spot')?.addEventListener('click', () => {
+    if (state.trip) {
+      actions.openLuggage();
+      return;
+    }
     nagIdx = (nagIdx + 1) % NAGS.length;
     const t = el.querySelector('.bubble-text');
     if (t) t.textContent = NAGS[nagIdx];
   });
+}
+
+/** 恐龙头顶气泡（宽度随文案伸缩，居中于 x=210 / y=272） */
+function homeBubble(text) {
+  const w = Math.max(104, text.length * 13 + 22);
+  return `<g class="bubble" transform="translate(210, 272)">
+    <rect x="${-w / 2}" y="-40" width="${w}" height="32" rx="14" fill="var(--surface)" stroke="var(--border)"/>
+    <path d="M-6 -8 L0 2 L6 -8 Z" fill="var(--surface)"/>
+    <text y="-19" text-anchor="middle" class="bubble-text">${text}</text>
+  </g>`;
 }

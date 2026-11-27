@@ -83,3 +83,266 @@
   border-radius: var(--r-pill);
 }
 .tray-value { color: var(--text-muted); }
+
+/* ============================================================
+   M2 追加：打包行李 / 明信片 / 收集图鉴
+   动画白名单 #3：明信片入场 card-in（main.css 的 reduced-motion 全局停用）
+   ============================================================ */
+
+/* ---------- 通用页面骨架 ---------- */
+.page {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3);
+}
+.page-title { margin: 0; font-size: var(--fs-l); font-weight: 700; color: var(--text); }
+.sec-title {
+  margin: 0 0 var(--gap-2);
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  font-size: var(--fs-m);
+  font-weight: 700;
+  color: var(--text);
+}
+.sec-title em {
+  font-style: normal;
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  border-radius: var(--r-pill);
+  padding: 1px var(--gap-2);
+}
+.empty-hint {
+  margin: 0;
+  padding: var(--gap-4) 0;
+  font-size: var(--fs-s);
+  color: var(--text-muted);
+  text-align: center;
+}
+.away-note {
+  margin: 0;
+  padding: var(--gap-2) var(--gap-3);
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--brand);
+  background: var(--brand-weak);
+  border-radius: var(--r-s);
+}
+
+/* ---------- 打包行李 ---------- */
+.slot-list { display: flex; flex-direction: column; gap: var(--gap-2); }
+.slot-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  width: 100%;
+  padding: var(--gap-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-m);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+.slot-row.filled { border-color: var(--brand); }
+.slot-row:disabled { opacity: 0.55; cursor: default; }
+.slot-label { flex-shrink: 0; min-width: 3em; font-size: var(--fs-s); color: var(--text-muted); }
+.slot-item { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot-item i { font-style: normal; font-weight: 400; color: var(--text-muted); }
+.slot-item em { font-style: normal; font-size: var(--fs-s); font-weight: 500; color: var(--text-muted); margin-left: 6px; }
+.slot-chev { flex-shrink: 0; color: var(--text-muted); }
+.slot-row:not(:disabled):active { border-color: var(--brand); }
+
+.world-probs { display: flex; flex-direction: column; gap: var(--gap-2); }
+.prob-bars { display: flex; flex-direction: column; gap: var(--gap-2); }
+.prob-row { display: flex; align-items: center; gap: var(--gap-2); font-size: var(--fs-s); }
+.prob-name { flex-shrink: 0; min-width: 6em; font-weight: 600; color: var(--text); }
+.prob-track { flex: 1; height: 8px; background: var(--surface-muted); border-radius: var(--r-pill); overflow: hidden; }
+.prob-fill { display: block; height: 100%; background: var(--brand); border-radius: var(--r-pill); }
+.prob-num { flex-shrink: 0; min-width: 3em; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.capsule-row { display: flex; flex-wrap: wrap; gap: var(--gap-2); margin-top: var(--gap-2); }
+.capsule {
+  padding: 3px var(--gap-3);
+  font-size: var(--fs-s);
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+}
+.capsule-brand { color: var(--brand); border-color: var(--brand); background: var(--brand-weak); }
+
+.depart-area { margin-top: var(--gap-2); }
+.depart-btn {
+  width: 100%;
+  padding: var(--gap-3);
+  border: none;
+  border-radius: var(--r-m);
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-l);
+  font-weight: 700;
+  cursor: pointer;
+}
+.depart-btn:disabled { background: var(--surface-muted); color: var(--text-muted); cursor: default; }
+.depart-btn:not(:disabled):active { transform: translateY(1px); }
+
+/* ---------- 明信片（SVG 固定 300×200，容器内自适应宽度） ---------- */
+.postcard-wrap { width: 100%; }
+.postcard-wrap svg, .postcard-thumb svg { display: block; width: 100%; height: auto; }
+
+.mail-arrival {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3);
+  padding: var(--gap-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+}
+.mail-line { margin: 0; font-size: var(--fs-m); font-weight: 600; color: var(--text); }
+.mail-cards { display: flex; flex-direction: column; gap: var(--gap-3); }
+.mail-souvenirs { margin: 0; font-size: var(--fs-s); color: var(--text-muted); }
+.mail-take {
+  align-self: center;
+  padding: var(--gap-2) var(--gap-4);
+  border: none;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mail-take:active { opacity: 0.85; }
+
+/* 明信片入场（动画白名单 #3，阶梯 delay 由内联 style 提供） */
+.card-in { animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(14px) rotate(1.2deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.album-wall { display: flex; flex-direction: column; gap: var(--gap-2); }
+.wall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap-3); }
+.postcard-thumb {
+  position: relative;
+  padding: 0;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--r-s);
+  overflow: hidden;
+  cursor: pointer;
+}
+.postcard-thumb.active { border-color: var(--brand); }
+.postcard-thumb:active { transform: scale(0.98); }
+.thumb-count {
+  position: absolute;
+  right: 6px;
+  bottom: 30px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+}
+
+.postcard-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+  padding: var(--gap-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+}
+.detail-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-2);
+  font-size: var(--fs-s);
+  color: var(--text-muted);
+}
+.detail-export {
+  align-self: center;
+  padding: var(--gap-2) var(--gap-4);
+  border: 1px solid var(--brand);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--brand);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.detail-export:active { background: var(--brand-weak); }
+
+/* ---------- 收集图鉴 ---------- */
+.tab-row { display: flex; gap: var(--gap-2); }
+.tab-btn {
+  flex: 1;
+  padding: var(--gap-2) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-m);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active { border-color: var(--brand); color: var(--brand); background: var(--brand-weak); }
+
+.coll-world { display: flex; flex-direction: column; gap: var(--gap-2); }
+.souvenir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--gap-2); }
+.souvenir-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-1);
+  padding: var(--gap-2) var(--gap-1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+}
+.souvenir-cell:not(.got) { background: var(--surface-muted); border-style: dashed; }
+.souv-name { font-size: var(--fs-s); color: var(--text); text-align: center; }
+.souvenir-cell:not(.got) .souv-name { color: var(--text-muted); }
+.souv-count {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-radius: var(--r-pill);
+}
+
+.stamp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--gap-3); }
+.stamp-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-1);
+  padding: var(--gap-3) var(--gap-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+}
+.stamp-cell.lit { border-color: rgba(184, 86, 76, 0.45); }
+.stamp-name { font-size: var(--fs-m); font-weight: 700; color: var(--text); }
+.stamp-cond { font-size: var(--fs-s); color: var(--text-muted); }
+.stamp-cell.lit .stamp-cond { color: #b8564c; }
