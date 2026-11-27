@@ -1,0 +1,95 @@
+{
+  "id": "w4",
+  "name": "星空宇宙",
+  "unlockCost": 12,
+  "duration": { "min": 24, "max": 72, "unit": "h" },
+  "stamina": { "terrainMul": 0.9, "model": "stamina" },
+  "map": {
+    "gen": "static",
+    "start": "launch",
+    "nodes": [
+      {
+        "id": "launch",
+        "name": "观星台",
+        "souvenirs": ["star-ticket"],
+        "events": ["火箭点火的轰鸣震得云朵四散，小恐龙抓紧了安全带。", "出发前的最后一顿便当，小恐龙留了一半『在路上吃』。"],
+        "poses": ["wave"],
+        "postcardBg": "sp-launch"
+      },
+      {
+        "id": "moon",
+        "name": "月面静海",
+        "souvenirs": ["moon-dust"],
+        "events": ["在低重力下轻轻一跳，小恐龙飞过了三座环形山。", "脚印一深一浅地排成一列，通向静海深处。"],
+        "poses": ["astro", "wave", "sleep"],
+        "postcardBg": "sp-moon"
+      },
+      {
+        "id": "mars",
+        "name": "赤色荒原",
+        "souvenirs": ["mars-sand"],
+        "events": ["锈红色的风卷起沙尘，小恐龙用小围巾把口鼻裹得严严实实。", "陨石坑边立着一面褪色的旗，小恐龙郑重地敬了个礼。"],
+        "poses": ["astro", "look", "wave"],
+        "postcardBg": "sp-mars"
+      },
+      {
+        "id": "belt",
+        "name": "星带矿场",
+        "souvenirs": ["meteor-iron"],
+        "events": ["采矿无人机排着队掠过，给小恐龙闪了闪航行灯。", "漂浮的小矿石叮叮当当，像一串风铃。"],
+        "poses": ["astro", "look"],
+        "postcardBg": "sp-belt"
+      },
+      {
+        "id": "comet",
+        "name": "彗尾长廊",
+        "souvenirs": ["comet-ice"],
+        "events": ["冰晶在阳光下蒸腾成薄雾，彗尾在小恐龙身后拖出长长的光带。", "小恐龙接住一粒彗星尘埃，许了个愿望。"],
+        "poses": ["astro", "wave", "sleep"],
+        "postcardBg": "sp-comet"
+      },
+      {
+        "id": "nebula",
+        "name": "星云摇篮",
+        "weight": 2,
+        "souvenirs": ["nebula-light"],
+        "events": ["新生恒星的光把云气染成淡淡的玫瑰色。", "星云深处传来低低的引力涟漪，小恐龙听得入了迷。"],
+        "poses": ["astro", "look", "soak"],
+        "postcardBg": "sp-nebula"
+      },
+      {
+        "id": "blackhole",
+        "name": "黑洞视界",
+        "souvenirs": ["singlet-shard"],
+        "events": ["吸积盘的光环缓缓旋转，小恐龙踮起脚尖，与永恒合了一张影。", "引力的潮汐力把星光拉成细线，小恐龙却觉得异常安心。"],
+        "poses": ["astro", "wave"],
+        "postcardBg": "sp-blackhole"
+      }
+    ],
+    "edges": [
+      { "a": "launch", "b": "moon", "terrain": "plain", "cost": 12 },
+      { "a": "launch", "b": "comet", "terrain": "plain", "cost": 16 },
+      { "a": "moon", "b": "mars", "terrain": "rocky", "cost": 16 },
+      { "a": "mars", "b": "belt", "terrain": "rocky", "cost": 12 },
+      { "a": "belt", "b": "comet", "terrain": "plain", "cost": 14 },
+      { "a": "belt", "b": "nebula", "terrain": "plain", "cost": 10 },
+      { "a": "mars", "b": "nebula", "terrain": "plain", "cost": 18 },
+      { "a": "nebula", "b": "blackhole", "terrain": "mountain", "cost": 20 },
+      { "a": "comet", "b": "blackhole", "terrain": "mountain", "cost": 22 }
+    ]
+  },
+  "souvenirs": {
+    "star-ticket": { "name": "观星台票根" },
+    "moon-dust": { "name": "月尘标本" },
+    "mars-sand": { "name": "火星赤砂" },
+    "meteor-iron": { "name": "星带陨铁" },
+    "comet-ice": { "name": "彗尾冰晶" },
+    "nebula-light": { "name": "星云微光瓶" },
+    "singlet-shard": { "name": "奇点碎片" }
+  },
+  "weights": { "base": 10, "compass": { "compass-astral": 3 } },
+  "features": {},
+  "cardStyle": { "skin": "watercolor", "frame": "plain" },
+  "stamp": "space-stamp",
+  "title": "星海拾遗"
+}

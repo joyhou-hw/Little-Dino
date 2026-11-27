@@ -216,4 +216,17 @@ describe('unlockWorld 世界解锁（化石碎片付账）', () => {
     expect(unlockWorld(s, 'wx', CTX).ok).toBe(true);
     expect(s.unlocked).toEqual(['wx']);
   });
+
+  it('M4 gate：印章之门拒绝购买（reason=gate，优先于 no-world）', () => {
+    const GATED = {
+      id: 'w-gate', name: '门后乡', unlockCost: 0, // 免费也进不去
+      gate: { stamps: 3 },
+    };
+    const GCTX = { worlds: [{ id: 'w1' }, GATED], items: {} };
+    const s = freshState();
+    s.fossils = 99;
+    expect(unlockWorld(s, 'w-gate', GCTX)).toEqual({ ok: false, reason: 'gate' });
+    expect(s.fossils).toBe(99);   // 不扣费
+    expect(s.unlocked).toEqual([]); // 不入列表
+  });
 });

@@ -21,6 +21,7 @@ export function renderShop(el, state, actions, now, ctx) {
   const worlds = ctx?.worlds ?? [];
   const goods = Object.values(itemsDb).sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
   const tickets = worlds.filter((w) => (w.unlockCost ?? 0) > 0);
+  const gates = worlds.filter((w) => w.gate?.stamps); // M4 印章之门（W10 终章，不可购买）
 
   const goodsRows = goods.map((it) => {
     const owned = state.inventory[it.id] ?? 0;
@@ -44,7 +45,7 @@ export function renderShop(el, state, actions, now, ctx) {
   }).join('');
 
   const ticketRows = tickets.map((w) => {
-    const unlocked = isUnlocked(w, state.unlocked ?? []);
+    const unlocked = isUnlocked(w, state.unlocked ?? [], state.stamps ?? []);
     const afford = (state.fossils ?? 0) >= w.unlockCost;
     return `
     <div class="ticket-row">
@@ -64,6 +65,29 @@ export function renderShop(el, state, actions, now, ctx) {
     </div>`;
   }).join('');
 
+  const gateRows = gates.map((w) => {
+    const have = (state.stamps ?? []).filter((id) => id !== w.id).length;
+    const open = have >= w.gate.stamps;
+    return `
+    <div class="ticket-row">
+      <div class="goods-main">
+        <div class="goods-head">
+          <span class="goods-name">${w.name}</span>
+          <span class="goods-tag">印章之门</span>
+        </div>
+        <p class="goods-desc">${open
+          ? '印章之门已经开启，小恐龙随时可以去终章看看。'
+          : `集齐 ${w.gate.stamps} 枚世界印章后开启（当前 ${have}/${w.gate.stamps}）。印章靠集齐各国全部特产点亮，买不到哦。`}</p>
+      </div>
+      <div class="goods-side">
+        <span class="goods-price">印章×${w.gate.stamps}</span>
+        ${open
+          ? '<span class="goods-owned ticket-done">已开启</span>'
+          : '<span class="goods-owned">不可购买</span>'}
+      </div>
+    </div>`;
+  }).join('');
+
   el.innerHTML = `
   <div class="page shop-page">
     <h2 class="page-title">小商店</h2>
@@ -72,6 +96,11 @@ export function renderShop(el, state, actions, now, ctx) {
     <section class="shop-sec">
       <h3 class="sec-title">世界票券 <em>化石碎片解锁新世界</em></h3>
       ${ticketRows}
+    </section>` : ''}
+    ${gates.length ? `
+    <section class="shop-sec">
+      <h3 class="sec-title">印章之门 <em>集齐世界印章开启，无法购买</em></h3>
+      ${gateRows}
     </section>` : ''}
     <section class="shop-sec">
       <h3 class="sec-title">旅行装备 <em>标签提示该装备影响的世界</em></h3>

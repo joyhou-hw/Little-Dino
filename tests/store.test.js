@@ -165,3 +165,39 @@ describe('Base64 存档码', () => {
     expect(m.unlocked).toEqual([]);
   });
 });
+
+describe('M4 v3 → v4 迁移（知识卡 / 妖怪伙伴 / 线性进度）', () => {
+  const v3 = {
+    ver: 3, saveId: 'sd-v3', lastSeen: 6, longGone: false,
+    clovers: Array(20).fill({ readyAt: 0 }),
+    purse: 5, fossils: 3, pit: { lastDigDay: null },
+    trip: null, inventory: { 'bento-plain': 1 }, luggage: null,
+    album: {}, souvenirs: { 'fern-frond': 2 }, stamps: ['w1'],
+    mail: null, unlocked: ['w2'], tripsDone: 2,
+  };
+
+  it('v3 升 v4：补 knowledge/companion/progress，保留既有字段', () => {
+    const m = migrate(v3);
+    expect(m.ver).toBe(SCHEMA_VER);
+    expect(m.knowledge).toEqual([]);
+    expect(m.companion).toBeNull();
+    expect(m.progress).toEqual({});
+    expect(m.unlocked).toEqual(['w2']);
+    expect(m.souvenirs).toEqual({ 'fern-frond': 2 });
+    expect(m.stamps).toEqual(['w1']);
+    expect(m.tripsDone).toBe(2);
+  });
+
+  it('v4 存档直通（不重复套字段）', () => {
+    const v4 = { ...v3, ver: 4, knowledge: ['k-x'], companion: { id: 'fox-nine', name: '九尾狐' }, progress: { w7: 5 } };
+    const m = migrate(v4);
+    expect(m).toEqual(v4);
+  });
+
+  it('脏字段兜底：非数组 knowledge 清空、非对象 progress 重置', () => {
+    const m = migrate({ ...v3, knowledge: 'oops', companion: 5, progress: 'bad' });
+    expect(m.knowledge).toEqual([]);
+    expect(m.companion).toBeNull();
+    expect(m.progress).toEqual({});
+  });
+});

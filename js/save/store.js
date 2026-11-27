@@ -69,6 +69,8 @@ export function migrate(data) {
   if (v === 1) d = migrateV1to2(d);
   v = d.ver;
   if (v === 2) d = migrateV2to3(d);
+  v = d.ver;
+  if (v === 3) d = migrateV3to4(d);
   return d;
 }
 
@@ -111,6 +113,17 @@ function migrateV2to3(d) {
     ...d,
     ver: 3,
     unlocked: Array.isArray(d.unlocked) ? d.unlocked : [],
+  };
+}
+
+/** v3 → v4：M4 收集系统新增 知识卡 / 妖怪伙伴 / 线性世界进度 */
+function migrateV3to4(d) {
+  return {
+    ...d,
+    ver: 4,
+    knowledge: Array.isArray(d.knowledge) ? d.knowledge : [],
+    companion: d.companion && typeof d.companion === 'object' ? d.companion : null,
+    progress: d.progress && typeof d.progress === 'object' ? d.progress : {},
   };
 }
 

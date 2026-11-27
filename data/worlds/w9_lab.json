@@ -1,0 +1,106 @@
+{
+  "id": "w9",
+  "name": "科学实验室",
+  "unlockCost": 10,
+  "duration": { "min": 2, "max": 8, "unit": "h" },
+  "stamina": { "terrainMul": 1.0, "model": "stamina" },
+  "map": {
+    "gen": "static",
+    "start": "lobby",
+    "nodes": [
+      {
+        "id": "lobby",
+        "name": "研究所大厅",
+        "souvenirs": ["visit-badge"],
+        "events": ["访客机的灯一闪一闪，像在打招呼。", "走廊尽头的白板上画满了公式，还有一只小恐龙涂鸦。"],
+        "poses": ["wave"],
+        "postcardBg": "lb-lobby"
+      },
+      {
+        "id": "optics",
+        "name": "光学分光台",
+        "weight": 2,
+        "souvenirs": ["rainbow-prism"],
+        "events": ["三棱镜把白光拆成七色，小恐龙伸出爪子去捞彩虹。", "实验台上的透镜把小恐龙的眼睛放得老大。", "衍射光栅在灯下折出一排小彩虹。", "光学平台的隔震支架稳稳的，小恐龙在上面跳了跳。"],
+        "poses": ["look", "wave", "soak"],
+        "postcardBg": "lb-optics",
+        "knowledge": {
+          "id": "k-prism",
+          "title": "把光拆开",
+          "text": "牛顿用一枚三棱镜证明：白光不是『纯白』，而是七种颜色叠在一起——雨后的彩虹，就是天空里的一枚巨大棱镜。"
+        }
+      },
+      {
+        "id": "chem",
+        "name": "化学通风橱",
+        "souvenirs": ["element-crystal"],
+        "events": ["烧杯里的液体从蓝变绿再变透明，小恐龙看得目不转睛。", "试管架排成彩虹的颜色梯度。", "滴定到终点的一瞬，溶液突然变成了淡粉。", "通风橱嗡嗡作响，玻璃上的雾气画着小圆圈。"],
+        "poses": ["look", "wave"],
+        "postcardBg": "lb-chem",
+        "knowledge": {
+          "id": "k-elements",
+          "title": "元素周期表",
+          "text": "门捷列夫给元素们排了座位——按原子量坐好，性质相似的坐一列。他还给『还没来的同学』留了空座，后来真的逐一坐满了。"
+        }
+      },
+      {
+        "id": "bio",
+        "name": "培养皿温室",
+        "souvenirs": ["colony-atlas"],
+        "events": ["显微镜下的水滴里，小家伙们忙忙碌碌。", "培养皿上的菌落排成了一幅小小的星图。", "温室的雾气喷头恰好开启，小恐龙洗了个加湿澡。", "载玻片上的洋葱表皮像一格一格的小砖墙。"],
+        "poses": ["look", "sleep", "soak"],
+        "postcardBg": "lb-bio",
+        "knowledge": {
+          "id": "k-cells",
+          "title": "看不见的小宇宙",
+          "text": "虎克用显微镜看软木切片，看到了一格一格的小房间，把它们叫做 cell（小格子）——后来才知道，你和恐龙，都是无数小格子组成的。"
+        }
+      },
+      {
+        "id": "mech",
+        "name": "机械工坊",
+        "souvenirs": ["clockwork-gear"],
+        "events": ["机械臂摇头晃脑地写了个『你好』。", "齿轮咬合的咔哒声意外地好听。", "发条陀螺转个不停，小恐龙跟着转了两圈。", "3D 打印机嗡嗡作响，正在打印一只小恐龙摆件。"],
+        "poses": ["look", "wave", "tardi"],
+        "postcardBg": "lb-mech"
+      },
+      {
+        "id": "observ",
+        "name": "观测穹顶",
+        "souvenirs": ["star-photo"],
+        "events": ["穹顶缓缓开启，望远镜对准了今晚最亮的那颗星。", "星图底片上的银盐颗粒闪着微光。", "研究员指着望远镜说：『那束光出发时，恐龙都还在。』", "夜风灌进穹顶，把观测记录吹得哗哗响。"],
+        "poses": ["look", "sleep", "wave"],
+        "postcardBg": "lb-observ",
+        "knowledge": {
+          "id": "k-telescope",
+          "title": "收星光的人",
+          "text": "伽利略把两片透镜装进管子里，第一次看清了月亮的环形山——望远镜不放大星星，它放大的是人类的好奇心。"
+        }
+      }
+    ],
+    "edges": [
+      { "a": "lobby", "b": "optics", "terrain": "plain", "cost": 5 },
+      { "a": "lobby", "b": "chem", "terrain": "plain", "cost": 5 },
+      { "a": "lobby", "b": "bio", "terrain": "plain", "cost": 6 },
+      { "a": "lobby", "b": "mech", "terrain": "plain", "cost": 6 },
+      { "a": "optics", "b": "observ", "terrain": "plain", "cost": 5 },
+      { "a": "chem", "b": "bio", "terrain": "plain", "cost": 4 },
+      { "a": "bio", "b": "mech", "terrain": "plain", "cost": 5 },
+      { "a": "observ", "b": "chem", "terrain": "plain", "cost": 4 },
+      { "a": "bio", "b": "observ", "terrain": "plain", "cost": 5 }
+    ]
+  },
+  "souvenirs": {
+    "visit-badge": { "name": "参观纪念章" },
+    "rainbow-prism": { "name": "彩虹分光片" },
+    "element-crystal": { "name": "元素结晶" },
+    "colony-atlas": { "name": "菌落图谱" },
+    "clockwork-gear": { "name": "发条齿轮" },
+    "star-photo": { "name": "星图底片" }
+  },
+  "weights": { "base": 10, "compass": { "compass-spectrum": 3 } },
+  "features": { "knowledge": true, "reshuffle": true },
+  "cardStyle": { "skin": "watercolor", "frame": "plain" },
+  "stamp": "lab-stamp",
+  "title": "万象研究所"
+}

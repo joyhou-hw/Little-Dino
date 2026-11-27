@@ -347,6 +347,24 @@
 .stamp-cond { font-size: var(--fs-s); color: var(--text-muted); }
 .stamp-cell.lit .stamp-cond { color: #b8564c; }
 
+/* ---------- M4 知识卡页签 ---------- */
+.knowledge-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--gap-2); }
+.knowledge-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-1);
+  padding: var(--gap-2);
+  background: var(--surface-muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-m);
+}
+.knowledge-cell.got { background: var(--surface); border: 1px solid var(--border); }
+.knowledge-cell svg { align-self: center; }
+.kn-title { font-size: var(--fs-m); font-weight: 700; color: var(--text); }
+.knowledge-cell:not(.got) .kn-title { color: var(--text-muted); }
+.kn-text { font-size: var(--fs-s); color: var(--text-muted); line-height: 1.5; }
+
 /* ---------- M3 商店：票券 + 商品（无弹窗，就地反馈） ---------- */
 .shop-sub {
   margin: 0;

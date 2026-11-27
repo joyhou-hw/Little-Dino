@@ -59,6 +59,10 @@ function mailSection(mail, ctx) {
     </div>
     ${mail.souvenirs.length ? `
     <p class="mail-souvenirs">带回特产：${mail.souvenirs.map((id) => souvenirName(ctx, id)).join('、')}</p>` : ''}
+    ${mail.knowledge?.length ? `
+    <p class="mail-souvenirs">寄回知识卡：${mail.knowledge.map((id) => knowledgeMeta(ctx, id).title).join('、')}</p>` : ''}
+    ${mail.companion ? `<p class="mail-souvenirs">同行伙伴：${mail.companion.name}</p>` : ''}
+    ${mail.progress ? `<p class="mail-souvenirs">取经进度：${mail.progress.done}/${mail.progress.total} 难</p>` : ''}
     <button class="mail-take">收下</button>
   </section>`;
 }
@@ -82,4 +86,15 @@ function souvenirName(ctx, id) {
     if (n) return n;
   }
   return id;
+}
+
+/** 知识卡 id → { title, text, worldName }（遍历世界的节点 knowledge 定义） */
+function knowledgeMeta(ctx, id) {
+  for (const w of ctx?.worlds ?? []) {
+    const list = w.map?.nodes ?? w.map?.tiles ?? [];
+    for (const n of list) {
+      if (n.knowledge?.id === id) return { ...n.knowledge, worldName: w.name };
+    }
+  }
+  return { title: id, text: '', worldName: '' };
 }

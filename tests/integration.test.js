@@ -12,6 +12,13 @@ import { composePostcard, parseCardId } from '../js/ui/composer.js';
 import w1 from '../data/worlds/w1_jurassic.json';
 import w2 from '../data/worlds/w2_block.json';
 import w5 from '../data/worlds/w5_micro.json';
+import w3 from '../data/worlds/w3_history.json';
+import w4 from '../data/worlds/w4_space.json';
+import w6 from '../data/worlds/w6_shanhai.json';
+import w7 from '../data/worlds/w7_journey.json';
+import w8 from '../data/worlds/w8_geography.json';
+import w9 from '../data/worlds/w9_lab.json';
+import w10 from '../data/worlds/w10_penglai.json';
 import itemsJson from '../data/items.json';
 
 const H = 3600_000;
@@ -20,6 +27,12 @@ const T0 = new Date(2026, 10, 26, 8).getTime();
 const itemsDb = {};
 for (const it of itemsJson.items) itemsDb[it.id] = it;
 const CTX = { worlds: [w1], items: itemsDb };
+
+/* M4：十世界全图 + 印章集齐名单 */
+const TEN = [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10];
+const CTX10 = { worlds: TEN, items: itemsDb };
+const ALL_UNLOCKED = ['w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9']; // w1 免费，w10 走印章之门
+const NINE_STAMPS = TEN.filter((w) => w.id !== 'w10').map((w) => w.id); // 9 枚他世界印章
 
 function fresh() {
   const s = initState(T0, mulberry32(7), itemsJson.starterKit);
@@ -230,5 +243,131 @@ describe('M3 三皮肤明信片（真实数据）', () => {
   it('worldSouvenirIds：grid 世界取瓦片池（W2=13 / W5=7）', () => {
     expect(worldSouvenirIds(w2)).toHaveLength(13);
     expect(worldSouvenirIds(w5)).toHaveLength(7);
+  });
+});
+
+/* ---------------- M4：十世界真实数据全链路 ---------------- */
+
+describe('M4 十世界可玩性（每世界真实出发 + 全卡合成）', () => {
+  it('十个世界全部可出发：路线起于起点、必有明信片、时长有限', () => {
+    for (const w of TEN) {
+      for (let i = 0; i < 3; i++) {
+        const s = fresh();
+        s.tripsDone = i;
+        if ((w.unlockCost ?? 0) > 0) s.unlocked = [w.id];
+        if (w.gate?.stamps) s.stamps = NINE_STAMPS; // 终章需集齐 9 印
+        const r = depart(s, T0, { worlds: [w], items: itemsDb });
+        expect(r.ok, w.id).toBe(true);
+        expect(s.trip.worldId).toBe(w.id);
+        expect(s.trip.route[0]).toBe(w.map.start);
+        expect(s.trip.postcards.length).toBeGreaterThanOrEqual(1);
+        expect(s.trip.durationMs).toBeGreaterThan(0);
+        expect(s.trip.durationMs).toBeLessThan(200 * H);
+      }
+    }
+  });
+
+  it('十世界抽样旅程的全部明信片都能合成（皮肤分发不炸）', () => {
+    for (const w of TEN) {
+      const ctx1 = { worlds: [w], items: itemsDb };
+      for (let i = 0; i < 3; i++) {
+        const s = fresh();
+        s.tripsDone = i;
+        if ((w.unlockCost ?? 0) > 0) s.unlocked = [w.id];
+        if (w.gate?.stamps) s.stamps = NINE_STAMPS;
+        depart(s, T0, ctx1);
+        for (const c of s.trip.postcards) {
+          const svg = composePostcard(c, ctx1, { dateTs: T0 });
+          expect(svg).toContain('<svg');
+          expect(svg).toContain(w.title); // 标题条含世界名
+        }
+      }
+    }
+  });
+
+  it('终章蓬莱金顶：水彩皮肤 + 终章题字 + 九彩点彩蛋', () => {
+    const svg = composePostcard('w10-summit-soak', CTX10, { dateTs: T0 });
+    expect(svg).toContain('终章·九界归一'); // 世界 title
+    expect(svg).toContain('仙山之巅');       // 节点名
+    expect(svg).toContain('rx="10"');        // 水彩皮肤
+    expect(svg).not.toContain('clipPath');   // 非显微镜
+    expect(parseCardId('w10-summit-soak')).toEqual({
+      worldId: 'w10', nodeId: 'summit', pose: 'soak', night: false,
+    });
+  });
+});
+
+describe('M4 印章之门全链路（W10 概率放行）', () => {
+  it('八枚印章：100 种子永不落入终章', () => {
+    for (let i = 0; i < 100; i++) {
+      const s = fresh();
+      s.unlocked = ALL_UNLOCKED;
+      s.stamps = NINE_STAMPS.slice(0, 8); // 差一枚
+      depart(s, T0, CTX10);
+      expect(s.trip.worldId).not.toBe('w10');
+    }
+  });
+
+  it('九枚印章集齐：300 种子多次落入终章', () => {
+    let saw10 = 0;
+    for (let i = 0; i < 300; i++) {
+      const s = fresh();
+      s.unlocked = ALL_UNLOCKED;
+      s.stamps = NINE_STAMPS;
+      depart(s, T0, CTX10);
+      if (s.trip.worldId === 'w10') saw10++;
+    }
+    expect(saw10).toBeGreaterThan(10); // 1/10 权重
+  });
+});
+
+describe('M4 真实世界机制结算（advance 归家）', () => {
+  it('W7 取经路：结算推进 81 难进度', () => {
+    const CTX_W7 = { worlds: [w1, w7], items: itemsDb };
+    let s = null;
+    for (let i = 0; i < 60 && !s; i++) {
+      const x = fresh();
+      x.tripsDone = i;
+      x.unlocked = ['w7'];
+      depart(x, T0, CTX_W7);
+      if (x.trip.worldId === 'w7') s = x;
+    }
+    expect(s).not.toBeNull();
+    advance(s, T0 + 200 * H, CTX_W7);
+    expect(s.progress.w7).toBeGreaterThanOrEqual(1);
+    expect(s.progress.w7).toBeLessThanOrEqual(81);
+    expect(s.mail.progress).toEqual({ done: s.progress.w7, total: 81 });
+  });
+
+  it('W3 历史长廊：知识卡随明信片寄回并入册', () => {
+    const CTX_W3 = { worlds: [w1, w3], items: itemsDb };
+    let s = null;
+    for (let i = 0; i < 100 && !s; i++) {
+      const x = fresh();
+      x.tripsDone = i;
+      x.unlocked = ['w3'];
+      depart(x, T0, CTX_W3);
+      if (x.trip.worldId === 'w3' && x.trip.knowledge.length) s = x;
+    }
+    expect(s).not.toBeNull(); // 目的地拍照概率 ~50%，100 种子必现
+    advance(s, T0 + 200 * H, CTX_W3);
+    expect(s.mail.knowledge.length).toBeGreaterThan(0);
+    for (const id of s.mail.knowledge) expect(s.knowledge).toContain(id);
+  });
+
+  it('W6 山海经：遇到妖怪伙伴，settle 记入存档', () => {
+    const CTX_W6 = { worlds: [w1, w6], items: itemsDb };
+    let s = null;
+    for (let i = 0; i < 100 && !s; i++) {
+      const x = fresh();
+      x.tripsDone = i;
+      x.unlocked = ['w6'];
+      depart(x, T0, CTX_W6);
+      if (x.trip.worldId === 'w6' && x.trip.companion) s = x;
+    }
+    expect(s).not.toBeNull();
+    advance(s, T0 + 200 * H, CTX_W6);
+    expect(['fox-nine', 'ape-xingxing', 'baize-sage']).toContain(s.companion.id);
+    expect(s.mail.companion).toEqual(s.companion);
   });
 });

@@ -24,7 +24,18 @@ async function fetchJson(url) {
 let ITEMS = { items: [], starterKit: {} };
 let WORLDS = [];
 {
-  const WORLD_FILES = ['w1_jurassic.json', 'w2_block.json', 'w5_micro.json'];
+  const WORLD_FILES = [
+    'w1_jurassic.json',
+    'w2_block.json',
+    'w3_history.json',
+    'w4_space.json',
+    'w5_micro.json',
+    'w6_shanhai.json',
+    'w7_journey.json',
+    'w8_geography.json',
+    'w9_lab.json',
+    'w10_penglai.json',
+  ];
   const [items, ...worlds] = await Promise.all([
     fetchJson('data/items.json').catch(() => null),
     ...WORLD_FILES.map((f) => fetchJson('data/worlds/' + f).catch(() => null)),
@@ -135,7 +146,9 @@ const actions = {
     if (!r.ok) {
       toast(r.reason === 'poor'
         ? `化石碎片不够（沙坑每日可挖 0~3 枚）`
-        : r.reason === 'owned' ? '这个世界已经解锁过了' : '这个 world 不需要解锁');
+        : r.reason === 'owned' ? '这个世界已经解锁过了'
+        : r.reason === 'gate' ? '这个世界要集齐印章才能开启，去收集各国特产吧'
+        : '这个世界不需要解锁');
       return r;
     }
     save(state);

@@ -15,22 +15,30 @@ export function compassMul(luggage, itemsDb, worldId) {
   return compass?.weights?.[worldId] ?? 1;
 }
 
-/** 世界是否已解锁（免费世界恒解锁，付费世界查 unlocked 列表） */
-export function isUnlocked(world, unlocked = []) {
+/**
+ * 世界是否已解锁（三档门控）：
+ * - 印章门控（world.gate.stamps）：集齐 N 枚其他世界印章（终章蓬莱，不可购买）
+ * - 付费世界（unlockCost>0）：须在 state.unlocked 中
+ * - 免费世界（unlockCost=0）：恒解锁（W1 恒解锁）
+ */
+export function isUnlocked(world, unlocked = [], stamps = []) {
+  if (world?.gate?.stamps) {
+    return (stamps ?? []).filter((id) => id !== world.id).length >= world.gate.stamps;
+  }
   return (world?.unlockCost ?? 0) === 0 || unlocked.includes(world.id);
 }
 
 /** 可去世界池（已解锁过滤） */
-export function availableWorlds(worlds, unlocked = []) {
-  return (worlds ?? []).filter((w) => isUnlocked(w, unlocked));
+export function availableWorlds(worlds, unlocked = [], stamps = []) {
+  return (worlds ?? []).filter((w) => isUnlocked(w, unlocked, stamps));
 }
 
 /**
  * 世界概率表：[{ worldId, name, p }]（p 归一化，Σ=1）。
  * 只统计已解锁世界；用于打包页概率条与出发抽取（无弹窗红线下的"策略可见"）。
  */
-export function worldProbabilities(worlds, luggage, itemsDb, unlocked = []) {
-  const pool = availableWorlds(worlds, unlocked);
+export function worldProbabilities(worlds, luggage, itemsDb, unlocked = [], stamps = []) {
+  const pool = availableWorlds(worlds, unlocked, stamps);
   if (!pool.length) return [];
   const entries = pool.map((w) => ({
     worldId: w.id,
@@ -43,8 +51,8 @@ export function worldProbabilities(worlds, luggage, itemsDb, unlocked = []) {
 }
 
 /** 抽取世界（weightedPick，依赖注入的种子化 rng；已解锁过滤） */
-export function pickWorld(rng, worlds, luggage, itemsDb, unlocked = []) {
-  const probs = worldProbabilities(worlds, luggage, itemsDb, unlocked);
+export function pickWorld(rng, worlds, luggage, itemsDb, unlocked = [], stamps = []) {
+  const probs = worldProbabilities(worlds, luggage, itemsDb, unlocked, stamps);
   if (!probs.length) return null;
   const picked = weightedPick(rng, probs.map((e) => ({ ...e, weight: e.p })));
   return worlds.find((w) => w.id === picked.worldId) ?? null;

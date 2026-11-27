@@ -1,6 +1,8 @@
 /**
  * 收集图鉴场景（ui/scenes/collection.js）
- * 页签：[特产]（世界特产网格，未获得显示剪影"？"） [印章]（集齐世界特产点亮）。
+ * 页签：[特产]（世界特产网格，未获得显示剪影"？"） [印章]（集齐世界特产点亮）
+ *       [知识卡]（M4：W3/W9 拍照节点附带的小知识）。
+ * 特产区头标：W7 线性进度（81 难）、W10 印章之门提示。
  */
 const PALETTE = ['#7cc47f', '#e5b54e', '#d9776b', '#7fb8d9', '#b07d4f', '#9d8fc9'];
 
@@ -15,8 +17,13 @@ export function renderCollection(el, state, actions, now, ctx) {
     <div class="tab-row" role="tablist">
       <button class="tab-btn ${tab === 'souvenirs' ? 'active' : ''}" data-tab="souvenirs">特产</button>
       <button class="tab-btn ${tab === 'stamps' ? 'active' : ''}" data-tab="stamps">印章</button>
+      <button class="tab-btn ${tab === 'knowledge' ? 'active' : ''}" data-tab="knowledge">知识卡</button>
     </div>
-    ${tab === 'souvenirs' ? souvenirView(worlds, state) : stampView(worlds, state)}
+    ${tab === 'souvenirs'
+      ? souvenirView(worlds, state)
+      : tab === 'stamps'
+        ? stampView(worlds, state)
+        : knowledgeView(worlds, state)}
   </div>`;
 
   el.querySelectorAll('.tab-btn').forEach((b) =>
@@ -33,9 +40,21 @@ function souvenirView(worlds, state) {
   return worlds.map((w) => {
     const ids = Object.keys(w.souvenirs ?? {});
     const got = ids.filter((id) => (state.souvenirs[id] ?? 0) > 0).length;
+    // W7 取经路：走过几段路 = 渡过几难
+    const prog = w.progressTotal
+      ? `<em>${state.progress?.[w.id] ?? 0}/${w.progressTotal} 难</em>`
+      : '';
+    // W10 印章之门：集齐其他世界印章才开启（不可购买）
+    let gate = '';
+    if (w.gate?.stamps) {
+      const have = (state.stamps ?? []).filter((id) => id !== w.id).length;
+      gate = have >= w.gate.stamps
+        ? '<em>印章之门已开启</em>'
+        : `<em>印章之门 ${have}/${w.gate.stamps}</em>`;
+    }
     return `
     <section class="coll-world">
-      <h3 class="sec-title">${w.name}<em>${got}/${ids.length}</em></h3>
+      <h3 class="sec-title">${w.name}<em>${got}/${ids.length}</em>${prog}${gate}</h3>
       <div class="souvenir-grid">
         ${ids.map((id, i) => souvenirCell(w.souvenirs[id], state.souvenirs[id] ?? 0, i)).join('')}
       </div>
@@ -92,5 +111,54 @@ function stampView(worlds, state) {
         <span class="stamp-cond">${lit ? '已集齐' : '集齐特产点亮'}</span>
       </div>`;
     }).join('')}
+  </div>`;
+}
+
+/* ---------------- 知识卡页签（M4：拍照节点附带的小知识） ---------------- */
+
+function knowledgeView(worlds, state) {
+  const sections = [];
+  for (const w of worlds) {
+    if (!w.features?.knowledge) continue;
+    const list = (w.map?.nodes ?? w.map?.tiles ?? []).filter((n) => n.knowledge?.id);
+    if (!list.length) continue;
+    const got = list.filter((n) => (state.knowledge ?? []).includes(n.knowledge.id)).length;
+    sections.push(`
+    <section class="coll-world">
+      <h3 class="sec-title">${w.name}<em>${got}/${list.length}</em></h3>
+      <div class="knowledge-list">
+        ${list.map((n) => knowledgeCell(n.knowledge, (state.knowledge ?? []).includes(n.knowledge.id))).join('')}
+      </div>
+    </section>`);
+  }
+  return sections.join('')
+    || `<p class="empty-hint">还没有知识卡。去历史长廊和研究所拍照，明信片背面藏着小知识。</p>`;
+}
+
+function knowledgeCardShape(got) {
+  // 卡片剪影：获得后是摊开的书页，未获得是虚线问号卡
+  if (!got) return `
+    <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+      <path d="M12 10 h24 a4 4 0 0 1 4 4 v20 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 v-20 a4 4 0 0 1 4 -4 Z"
+        fill="none" stroke="var(--border)" stroke-dasharray="4 3"/>
+      <text x="24" y="32" text-anchor="middle" font-size="22" fill="var(--text-muted)"
+        font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">?</text>
+    </svg>`;
+  return `
+    <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+      <path d="M10 12 q10 -4 14 2 q4 -6 14 -2 v26 q-10 -4 -14 2 q-4 -6 -14 -2 Z"
+        fill="#f4ead8" stroke="#c9a24e" stroke-width="2"/>
+      <path d="M24 14 v26" stroke="#d8c9a8" stroke-width="2"/>
+      <path d="M13 18 l6 2 M13 24 l6 2 M13 30 l4 2 M29 18 l6 2 M29 24 l6 2 M29 30 l4 2"
+        stroke="#c9a24e" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`;
+}
+
+function knowledgeCell(kn, got) {
+  return `
+  <div class="knowledge-cell ${got ? 'got' : ''}">
+    ${knowledgeCardShape(got)}
+    <span class="kn-title">${got ? kn.title : '？？？'}</span>
+    ${got ? `<span class="kn-text">${kn.text}</span>` : '<span class="kn-text">拍照后解锁</span>'}
   </div>`;
 }

@@ -28,7 +28,7 @@ export function renderLuggage(el, state, actions, now, ctx) {
     equipped[s.key] = id && (state.inventory[id] ?? 0) > 0 ? id : null;
   }
 
-  const probs = worldProbabilities(worlds, luggage, itemsDb, state.unlocked ?? []);
+  const probs = worldProbabilities(worlds, luggage, itemsDb, state.unlocked ?? [], state.stamps ?? []);
   const top = probs.slice().sort((a, b) => b.p - a.p)[0];
   const topWorld = top ? worlds.find((w) => w.id === top.worldId) : null;
   const durTxt = topWorld ? `约 ${topWorld.duration.min}~${topWorld.duration.max} 小时` : '';

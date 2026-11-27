@@ -60,7 +60,16 @@
       "name": "极地连帽服",
       "slot": "protection",
       "price": 1200,
-      "desc": "为极寒世界准备的厚外套（未来世界准入装备）。"
+      "climates": ["polar"],
+      "desc": "为极寒地带准备的厚外套：穿越极地气候不再额外耗体力。"
+    },
+    {
+      "id": "gear-heat",
+      "name": "防热斗篷",
+      "slot": "protection",
+      "price": 1200,
+      "climates": ["desert"],
+      "desc": "银白反光面的防晒斗篷：穿越沙漠气候不再额外耗体力。"
     },
     {
       "id": "travel-log",
@@ -68,6 +77,54 @@
       "slot": "free",
       "price": 400,
       "desc": "记录旅途琐事的小本子（妙笔生花，敬请期待）。"
+    },
+    {
+      "id": "yaoguai-token",
+      "name": "妖怪伙伴信物",
+      "slot": "free",
+      "price": 600,
+      "companionToken": true,
+      "desc": "放在行囊自由格，上次同行的妖怪伙伴会再次随行（W6 起遇到的伙伴会记住你）。"
+    },
+    {
+      "id": "compass-scroll",
+      "name": "古卷罗盘",
+      "slot": "compass",
+      "price": 950,
+      "weights": { "w3": 3.0 },
+      "desc": "指针总爱翻旧账：历史长廊概率 ×3。"
+    },
+    {
+      "id": "compass-astral",
+      "name": "星轨罗盘",
+      "slot": "compass",
+      "price": 1000,
+      "weights": { "w4": 3.0 },
+      "desc": "指针追着星星跑：星空宇宙概率 ×3。"
+    },
+    {
+      "id": "compass-shanhai",
+      "name": "山海罗盘",
+      "slot": "compass",
+      "price": 950,
+      "weights": { "w6": 3.0 },
+      "desc": "盘面刻着山川与异兽：山海经世界概率 ×3。"
+    },
+    {
+      "id": "compass-grid",
+      "name": "经纬罗盘",
+      "slot": "compass",
+      "price": 1000,
+      "weights": { "w8": 3.0 },
+      "desc": "表盘是一张小小世界地图：环球走廊概率 ×3。"
+    },
+    {
+      "id": "compass-spectrum",
+      "name": "分光罗盘",
+      "slot": "compass",
+      "price": 950,
+      "weights": { "w9": 3.0 },
+      "desc": "指针会变七种颜色：科学实验室概率 ×3。"
     }
   ],
   "starterKit": { "bento-plain": 3, "compass-rusty": 1, "charm-clover": 1 }

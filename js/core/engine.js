@@ -11,7 +11,7 @@
 import { randInt, randRange } from './rng.js';
 import { settleTrip } from './trip.js';
 
-export const SCHEMA_VER = 3;
+export const SCHEMA_VER = 4;
 
 /** 单次补算封顶：24h（requirements §8 时间作弊策略） */
 export const CAP_MS = 24 * 60 * 60 * 1000;
@@ -61,6 +61,9 @@ export function initState(now, rng, starterKit = {}) {
     souvenirs: {},           // M2：特产累计 { id: n }
     stamps: [],              // M2+：世界印章（集齐特产点亮）
     mail: null,              // M2：未读来信（归家生成，收下后清除）
+    knowledge: [],           // M4：知识卡（W3/W9 等，拍照节点附带）
+    companion: null,         // M4：妖怪伙伴（W6 起遇到的同行伙伴）
+    progress: {},            // M4：线性世界进度（W7 取经路 81 难）
     tripsDone: 0,
   };
 }
@@ -148,10 +151,12 @@ export function buyItem(state, itemId, itemsDb) {
 
 /**
  * 解锁世界：化石碎片付账（unlockCost>0 的世界才可买，W1 恒免费）。
+ * 印章门控世界（world.gate）不可购买（reason='gate'）。
  * @returns {{ok: boolean, reason?: string, fossils?: number}}
  */
 export function unlockWorld(state, worldId, ctx) {
   const w = ctx?.worlds?.find((x) => x.id === worldId);
+  if (w?.gate?.stamps) return { ok: false, reason: 'gate' };
   if (!w || (w.unlockCost ?? 0) <= 0) return { ok: false, reason: 'no-world' };
   if (state.unlocked?.includes(worldId)) return { ok: false, reason: 'owned' };
   if ((state.fossils ?? 0) < w.unlockCost) return { ok: false, reason: 'poor' };

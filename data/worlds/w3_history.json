@@ -1,0 +1,127 @@
+{
+  "id": "w3",
+  "name": "历史长廊",
+  "unlockCost": 10,
+  "duration": { "min": 6, "max": 24, "unit": "h" },
+  "stamina": { "terrainMul": 1.2, "model": "stamina" },
+  "map": {
+    "gen": "static",
+    "start": "gate",
+    "nodes": [
+      {
+        "id": "gate",
+        "name": "时空之门",
+        "souvenirs": ["hourglass-sand"],
+        "events": ["门轴吱呀作响，长卷在身后缓缓展开。", "小恐龙向守门的石兽鞠了个躬。"],
+        "poses": ["wave"],
+        "postcardBg": "hg-gate"
+      },
+      {
+        "id": "yin",
+        "name": "殷商王都",
+        "weight": 2,
+        "souvenirs": ["bronze-goblet"],
+        "events": ["铸铜作坊火星四溅，小恐龙学着匠人捶打小泥范。", "占卜的龟甲噼啪一响，贞人说这是上上吉兆。"],
+        "poses": ["look", "wave", "soak"],
+        "postcardBg": "hg-yin",
+        "knowledge": {
+          "id": "k-bronze",
+          "title": "青铜时代",
+          "text": "商周工匠把铜与锡按比例熔炼，铸出千年不锈的青铜器——那声清越的鸣响，是三千年前的『合金配方』在唱歌。"
+        }
+      },
+      {
+        "id": "zhou",
+        "name": "周礼学宫",
+        "souvenirs": ["bamboo-scroll"],
+        "events": ["学子们摇头晃脑地诵读，小恐龙也跟着咿咿呀呀。", "老先生用戒尺敲了敲案：『礼者，敬人也。』"],
+        "poses": ["look", "sleep"],
+        "postcardBg": "hg-zhou",
+        "knowledge": {
+          "id": "k-bamboo",
+          "title": "竹简成书",
+          "text": "在纸张发明之前，书是一根根削好的竹片，用绳子串起——『册』字画的就是竹简用绳编连的样子。"
+        }
+      },
+      {
+        "id": "qin",
+        "name": "秦关驰道",
+        "souvenirs": ["terracotta-figure"],
+        "events": ["驰道上马车辚辚，小恐龙在车辙间蹦蹦跳跳。", "陶俑作坊里，匠人正给一尊陶俑描眉。"],
+        "poses": ["look", "wave", "tardi"],
+        "postcardBg": "hg-qin",
+        "knowledge": {
+          "id": "k-terracotta",
+          "title": "千人千面",
+          "text": "兵马俑的工匠给每尊陶俑捏了不同的脸——两千年前的『流水线』，竟然拒绝复制粘贴。"
+        }
+      },
+      {
+        "id": "han",
+        "name": "汉市驼铃",
+        "souvenirs": ["silk-bell"],
+        "events": ["驼队叮叮当当穿过城门，商队首领请小恐龙喝了一碗浆水。", "集市上胡饼飘香，小恐龙用贝壳换了一小串葡萄。"],
+        "poses": ["look", "wave"],
+        "postcardBg": "hg-han"
+      },
+      {
+        "id": "tang",
+        "name": "唐宫西市",
+        "weight": 2,
+        "souvenirs": ["gilt-mirror"],
+        "events": ["酒肆里胡旋舞转得人眼花，小恐龙也跟着转了个圈。", "夜市灯火通明，卖花灯的老人送了小恐龙一盏小兔子灯。"],
+        "poses": ["look", "wave", "soak"],
+        "postcardBg": "hg-tang"
+      },
+      {
+        "id": "song",
+        "name": "宋临安坊",
+        "souvenirs": ["printed-page"],
+        "events": ["书铺掌柜见小恐龙好奇，当场排了一版活字拓给它看。", "西湖边凉风习习，小恐龙收到一封盖着『子瞻』印的回信。"],
+        "poses": ["look", "sleep", "soak"],
+        "postcardBg": "hg-song",
+        "knowledge": {
+          "id": "k-movable",
+          "title": "活字印刷",
+          "text": "北宋匠人毕昇用胶泥刻成单字，排版时随取随用——一盒小泥块，让书从贵族的书架走到了寻常人家。"
+        }
+      },
+      {
+        "id": "ming",
+        "name": "明宝船坞",
+        "souvenirs": ["ship-blueprint"],
+        "events": ["巨大的宝船骨架像一座小山，小恐龙在水手中间钻来钻去。", "老船师把一枚小小的船钉塞给小恐龙：『带它去看看海。』"],
+        "poses": ["look", "wave", "tardi"],
+        "postcardBg": "hg-ming"
+      }
+    ],
+    "edges": [
+      { "a": "gate", "b": "yin", "terrain": "forest", "cost": 6 },
+      { "a": "gate", "b": "zhou", "terrain": "plain", "cost": 5 },
+      { "a": "yin", "b": "zhou", "terrain": "plain", "cost": 4 },
+      { "a": "yin", "b": "qin", "terrain": "rocky", "cost": 8 },
+      { "a": "zhou", "b": "qin", "terrain": "forest", "cost": 7 },
+      { "a": "qin", "b": "han", "terrain": "plain", "cost": 8 },
+      { "a": "han", "b": "tang", "terrain": "plain", "cost": 6 },
+      { "a": "tang", "b": "song", "terrain": "plain", "cost": 5 },
+      { "a": "song", "b": "ming", "terrain": "forest", "cost": 7 },
+      { "a": "zhou", "b": "tang", "terrain": "forest", "cost": 9 },
+      { "a": "han", "b": "song", "terrain": "rocky", "cost": 9 }
+    ]
+  },
+  "souvenirs": {
+    "hourglass-sand": { "name": "时光之砂" },
+    "bronze-goblet": { "name": "青铜爵" },
+    "bamboo-scroll": { "name": "竹简残卷" },
+    "terracotta-figure": { "name": "兵马陶俑" },
+    "silk-bell": { "name": "丝路驼铃" },
+    "gilt-mirror": { "name": "鎏金铜镜" },
+    "printed-page": { "name": "宋刻书页" },
+    "ship-blueprint": { "name": "宝船图样" }
+  },
+  "weights": { "base": 10, "compass": { "compass-scroll": 3 } },
+  "features": { "knowledge": true },
+  "cardStyle": { "skin": "watercolor", "frame": "plain" },
+  "stamp": "history-stamp",
+  "title": "千年长卷"
+}

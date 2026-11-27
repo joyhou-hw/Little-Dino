@@ -1,0 +1,99 @@
+{
+  "id": "w6",
+  "name": "山海经·妖怪山",
+  "unlockCost": 10,
+  "duration": { "min": 6, "max": 24, "unit": "h" },
+  "stamina": { "terrainMul": 1.3, "model": "stamina" },
+  "map": {
+    "gen": "static",
+    "start": "foot",
+    "nodes": [
+      {
+        "id": "foot",
+        "name": "山脚村集",
+        "souvenirs": ["peach-talisman"],
+        "events": ["村口老人给小恐龙的包袱里塞了一枚桃木符。", "集市的糖画艺人给小恐龙捏了一只小小的糖凤凰。"],
+        "poses": ["wave"],
+        "postcardBg": "sh-foot"
+      },
+      {
+        "id": "qingqiu",
+        "name": "青丘桃林",
+        "weight": 2,
+        "souvenirs": ["peach-brew"],
+        "events": ["桃花落了小恐龙一头一肩，九尾狐在枝头笑出了声。", "溪水从花瓣间流过，香得小恐龙打了个喷嚏。"],
+        "poses": ["look", "wave", "soak"],
+        "postcardBg": "sh-qingqiu",
+        "companion": { "id": "fox-nine", "name": "九尾狐" }
+      },
+      {
+        "id": "buzhou",
+        "name": "不周泉",
+        "souvenirs": ["spring-vase"],
+        "events": ["泉眼咕嘟咕嘟地冒着气泡，传说这水能把影子洗亮。", "断崖的石缝里长着一株并蒂灵芝。"],
+        "poses": ["look", "soak", "sleep"],
+        "postcardBg": "sh-buzhou"
+      },
+      {
+        "id": "swamp",
+        "name": "荒泽雾林",
+        "souvenirs": ["mist-pearl"],
+        "events": ["浓雾里传来猿啼，狌狌倒挂在枝头打量小恐龙。", "沼泽的磷火排成一行，像谁提着灯笼赶夜路。"],
+        "poses": ["look", "sleep"],
+        "postcardBg": "sh-swamp",
+        "companion": { "id": "ape-xingxing", "name": "狌狌" }
+      },
+      {
+        "id": "xuanpu",
+        "name": "悬圃崖",
+        "souvenirs": ["cliff-herb"],
+        "events": ["崖上的仙草迎风轻晃，小恐龙够了好久才碰到叶子尖。", "云海在脚下翻涌，崖顶孤零零一棵开花的树。"],
+        "poses": ["look", "wave", "tardi"],
+        "postcardBg": "sh-xuanpu"
+      },
+      {
+        "id": "kunlun",
+        "name": "昆仑瑶池",
+        "souvenirs": ["kunlun-jade"],
+        "events": ["瑶池的水面平得像镜子，倒映着九重云阶。", "白鹤掠过水面，翅膀尖点起一圈涟漪。"],
+        "poses": ["soak", "look", "wave"],
+        "postcardBg": "sh-kunlun"
+      },
+      {
+        "id": "baize",
+        "name": "白泽云峰",
+        "souvenirs": ["baize-feather"],
+        "events": ["白泽盘在云间，答了小恐龙三个问题：吃几片叶子、睡多久、去哪里。", "云峰之巅落下一根泛着微光的羽毛。"],
+        "poses": ["look", "wave", "sleep"],
+        "postcardBg": "sh-baize",
+        "companion": { "id": "baize-sage", "name": "白泽" }
+      }
+    ],
+    "edges": [
+      { "a": "foot", "b": "qingqiu", "terrain": "forest", "cost": 5 },
+      { "a": "foot", "b": "buzhou", "terrain": "rocky", "cost": 7 },
+      { "a": "qingqiu", "b": "buzhou", "terrain": "forest", "cost": 5 },
+      { "a": "qingqiu", "b": "swamp", "terrain": "forest", "cost": 6 },
+      { "a": "buzhou", "b": "xuanpu", "terrain": "rocky", "cost": 8 },
+      { "a": "buzhou", "b": "swamp", "terrain": "mountain", "cost": 9 },
+      { "a": "swamp", "b": "xuanpu", "terrain": "mountain", "cost": 8 },
+      { "a": "xuanpu", "b": "kunlun", "terrain": "forest", "cost": 6 },
+      { "a": "kunlun", "b": "baize", "terrain": "mountain", "cost": 7 },
+      { "a": "xuanpu", "b": "baize", "terrain": "rocky", "cost": 10 }
+    ]
+  },
+  "souvenirs": {
+    "peach-talisman": { "name": "桃木符" },
+    "peach-brew": { "name": "桃花酿" },
+    "spring-vase": { "name": "灵泉玉瓶" },
+    "mist-pearl": { "name": "雾泽珠" },
+    "cliff-herb": { "name": "崖间仙草" },
+    "kunlun-jade": { "name": "昆仑玉髓" },
+    "baize-feather": { "name": "白泽羽" }
+  },
+  "weights": { "base": 10, "compass": { "compass-shanhai": 3 } },
+  "features": { "companions": true },
+  "cardStyle": { "skin": "watercolor", "frame": "plain" },
+  "stamp": "shanhai-stamp",
+  "title": "万水千山"
+}

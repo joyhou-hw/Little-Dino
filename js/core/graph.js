@@ -9,8 +9,8 @@ export function buildAdj(map) {
   for (const n of map.nodes) adj[n.id] = [];
   for (const e of map.edges) {
     if (!adj[e.a] || !adj[e.b]) continue; // 容错：悬空边跳过
-    adj[e.a].push({ to: e.b, terrain: e.terrain, cost: e.cost });
-    adj[e.b].push({ to: e.a, terrain: e.terrain, cost: e.cost });
+    adj[e.a].push({ to: e.b, terrain: e.terrain, cost: e.cost, climate: e.climate });
+    adj[e.b].push({ to: e.a, terrain: e.terrain, cost: e.cost, climate: e.climate });
   }
   return adj;
 }

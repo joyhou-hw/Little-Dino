@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { initState } from '../js/core/engine.js';
-import { depart } from '../js/core/trip.js';
+import { depart, settleTrip } from '../js/core/trip.js';
 import { expandGrid } from '../js/core/mapgen.js';
 import { mulberry32, hashSeed } from '../js/core/rng.js';
 import { parseCardId } from '../js/ui/composer.js';
@@ -258,5 +258,190 @@ describe('W5 微观世界（短途世界 + features.timeScale=24 引擎开关）
       depart(s, T_UTC, CTX5);
       for (const c of s.trip.postcards) expect(c.endsWith('@night')).toBe(false);
     }
+  });
+});
+
+/* ---------------- M4 扩展：知识卡 / 伙伴 / 气候 / 线性进度 ---------------- */
+
+/** 单边线性世界骨架（s→d，确定性路线：目的地唯一、无绕路候选） */
+function linearWorld(extra = {}) {
+  return {
+    id: 'lw',
+    name: '线性乡',
+    title: '线',
+    duration: { min: 6, max: 24, unit: 'h' },
+    map: {
+      gen: 'static',
+      start: 's',
+      nodes: [
+        { id: 's', name: '起点', souvenirs: [], events: [] },
+        { id: 'd', name: '终点', souvenirs: [], events: [], poses: ['look'] },
+      ],
+      edges: [{ a: 's', b: 'd', terrain: 'plain', cost: 10 }],
+    },
+    souvenirs: {},
+    weights: { base: 10 },
+    stamp: 'lw-stamp',
+    ...extra,
+  };
+}
+
+describe('M4 知识卡（features.knowledge + node.knowledge）', () => {
+  const KN = linearWorld({
+    features: { knowledge: true },
+    map: {
+      gen: 'static',
+      start: 's',
+      nodes: [
+        { id: 's', name: '起点', souvenirs: [], events: [] },
+        {
+          id: 'd', name: '书塔', souvenirs: [], events: [], poses: ['look'],
+          knowledge: { id: 'k-test', title: '测试小知识', text: '内容' },
+        },
+      ],
+      edges: [{ a: 's', b: 'd', terrain: 'plain', cost: 10 }],
+    },
+  });
+  const KN_CTX = { worlds: [KN], items: itemsDb };
+
+  it('目的地拍照必附知识卡：trip 携带、mail 呈现、settle 入册', () => {
+    const s = fresh(0);
+    depart(s, T0, KN_CTX);
+    expect(s.trip.postcards).toEqual(['lw-d-look']); // 目的地必有明信片
+    expect(s.trip.knowledge).toEqual(['k-test']);
+    settleTrip(s, T0 + 72 * H, KN_CTX);
+    expect(s.knowledge).toEqual(['k-test']);
+    expect(s.mail.knowledge).toEqual(['k-test']);
+  });
+
+  it('两次旅行去重：state.knowledge 不重复累计', () => {
+    const s = fresh(0);
+    depart(s, T0, KN_CTX);
+    settleTrip(s, T0 + 72 * H, KN_CTX);
+    s.tripsDone = 1;
+    depart(s, T0 + 100 * H, KN_CTX);
+    settleTrip(s, T0 + 172 * H, KN_CTX);
+    expect(s.knowledge).toEqual(['k-test']);
+  });
+
+  it('无 knowledge 特性的世界：trip.knowledge 恒空', () => {
+    const s = fresh(0);
+    depart(s, T0, { worlds: [linearWorld()], items: itemsDb });
+    expect(s.trip.knowledge).toEqual([]);
+  });
+});
+
+describe('M4 妖怪伙伴（features.companions + 信物再同行）', () => {
+  const CP = linearWorld({
+    features: { companions: true },
+    map: {
+      gen: 'static',
+      start: 's',
+      nodes: [
+        { id: 's', name: '起点', souvenirs: [], events: [] },
+        {
+          id: 'd', name: '白泽家', souvenirs: [], events: [], poses: ['look'],
+          companion: { id: 'baize', name: '白泽' },
+        },
+      ],
+      edges: [{ a: 's', b: 'd', terrain: 'plain', cost: 10 }],
+    },
+  });
+  const CP_CTX = { worlds: [CP], items: itemsDb };
+
+  it('到达伙伴节点：met 事件入列、trip.companion 换乘、settle 记入存档', () => {
+    const s = fresh(0);
+    depart(s, T0, CP_CTX);
+    expect(s.trip.companion).toEqual({ id: 'baize', name: '白泽' });
+    const met = s.trip.events.filter((e) => e.type === 'companion');
+    expect(met).toHaveLength(1);
+    expect(met[0].payload.met).toBe(true);
+    settleTrip(s, T0 + 72 * H, CP_CTX);
+    expect(s.companion).toEqual({ id: 'baize', name: '白泽' });
+  });
+
+  it('自由槽带信物：上次伙伴出发即同行，全程无 met 事件', () => {
+    const s = fresh(1);
+    s.companion = { id: 'baize', name: '白泽' };
+    s.inventory['yaoguai-token'] = 1;
+    s.luggage = { bento: 'bento-plain', free: 'yaoguai-token' };
+    depart(s, T0, CP_CTX);
+    expect(s.trip.companion).toEqual({ id: 'baize', name: '白泽' });
+    const comps = s.trip.events.filter((e) => e.type === 'companion');
+    expect(comps).toHaveLength(1);
+    expect(comps[0].payload.aboard).toBe(true); // 出发 +5min 小剧场
+    expect(comps[0].at).toBe(T0 + 5 * 60_000);
+  });
+
+  it('没带信物：记得伙伴也只当没看见，目的地重新相遇', () => {
+    const s = fresh(2);
+    s.companion = { id: 'baize', name: '白泽' };
+    s.inventory['yaoguai-token'] = 1; // 有信物但没装进行李
+    depart(s, T0, CP_CTX);
+    expect(s.trip.events[0].type).toBe('depart'); // 无 aboard 开场
+    expect(s.trip.events.some((e) => e.type === 'companion' && e.payload.met)).toBe(true);
+  });
+});
+
+describe('M4 气候装备（edge.climate 无防护 ×1.6 + 风味事件）', () => {
+  // cost=80：无防护需 80×1.6=128 > 体力上限 120（bento-plain +20）→ 必休息；穿连帽服 80 ≤ 120 → 不休
+  const CL = linearWorld({
+    map: {
+      gen: 'static',
+      start: 's',
+      nodes: [
+        { id: 's', name: '起点', souvenirs: [], events: [] },
+        { id: 'd', name: '冰原', souvenirs: [], events: [], poses: ['look'] },
+      ],
+      edges: [{ a: 's', b: 'd', terrain: 'plain', cost: 80, climate: 'polar' }],
+    },
+  });
+  const CL_CTX = { worlds: [CL], items: itemsDb };
+
+  it('无防护：休息事件 + 寒风风味事件（CLIMATE_MSG.polar）', () => {
+    const s = fresh(0);
+    depart(s, T0, CL_CTX);
+    expect(s.trip.events.some((e) => e.type === 'rest')).toBe(true);
+    expect(s.trip.events.some((e) => e.type === 'flavor' && e.payload.text.includes('风雪'))).toBe(true);
+  });
+
+  it('穿极地连帽服：无休息无寒风，比光膀子快整整 3h（REST_MS）', () => {
+    const bare = fresh(0);
+    depart(bare, T0, CL_CTX);
+    const suited = fresh(0);
+    suited.inventory['gear-parka'] = 1;
+    suited.luggage = { bento: 'bento-plain', protection: 'gear-parka' };
+    depart(suited, T0, CL_CTX);
+    expect(suited.trip.events.some((e) => e.type === 'rest')).toBe(false);
+    expect(suited.trip.events.some((e) => e.type === 'flavor' && e.payload.text.includes('风雪'))).toBe(false);
+    expect(bare.trip.events.some((e) => e.type === 'flavor' && e.payload.text.includes('风雪'))).toBe(true);
+    // 同种子同路线：唯一差异 = 无防护多休 3h
+    expect(bare.trip.durationMs - suited.trip.durationMs).toBe(3 * H);
+  });
+});
+
+describe('M4 线性进度（progressTotal 封顶，走过几段路渡几难）', () => {
+  const PG = linearWorld({ progressTotal: 3 });
+  const PG_CTX = { worlds: [PG], items: itemsDb };
+
+  it('每程 1 段 = 1 难：4 程后封顶 3，mail 携带进度', () => {
+    const s = fresh(0);
+    for (let i = 0; i < 4; i++) {
+      s.tripsDone = i;
+      depart(s, T0 + i * 100 * H, PG_CTX);
+      settleTrip(s, T0 + i * 100 * H + 72 * H, PG_CTX);
+    }
+    expect(s.progress.lw).toBe(3); // 4 程封顶
+    expect(s.mail.progress).toEqual({ done: 3, total: 3 });
+    expect(s.tripsDone).toBe(4);
+  });
+
+  it('无 progressTotal 的世界：mail.progress 为 null，state.progress 不动', () => {
+    const PLAIN_CTX = { worlds: [linearWorld()], items: itemsDb };
+    const s = fresh(0);
+    depart(s, T0, PLAIN_CTX);
+    settleTrip(s, T0 + 72 * H, PLAIN_CTX);
+    expect(s.mail.progress).toBeNull();
+    expect(s.progress).toEqual({});
   });
 });

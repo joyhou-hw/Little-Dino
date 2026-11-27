@@ -11,6 +11,7 @@ import { mulberry32 } from '../js/core/rng.js';
 import w1 from '../data/worlds/w1_jurassic.json';
 import w2 from '../data/worlds/w2_block.json';
 import w5 from '../data/worlds/w5_micro.json';
+import w10 from '../data/worlds/w10_penglai.json';
 import itemsJson from '../data/items.json';
 
 const itemsDb = {};
@@ -100,5 +101,47 @@ describe('罗盘修正（真实商店数据 ×3）', () => {
     const probs = worldProbabilities(WORLDS, { compass: 'compass-block' }, itemsDb, ['w2']);
     expect(probs.find((p) => p.worldId === 'w2').p).toBeCloseTo(0.75);
     expect(probs.find((p) => p.worldId === 'w1').p).toBeCloseTo(0.25);
+  });
+});
+
+/* ---------------- M4：印章之门（W10 终章 gate.stamps） ---------------- */
+
+describe('M4 印章之门（W10 gate.stamps=9，unlockCost=0 也不可白嫖）', () => {
+  const OTHER8 = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8'];
+  const OTHER9 = [...OTHER8, 'w9'];
+
+  it('gate 优先于付费列表：未集齐 9 枚他世界印章一律不可去', () => {
+    expect(w10.unlockCost).toBe(0);   // 免费也不行
+    expect(w10.gate.stamps).toBe(9);
+    expect(isUnlocked(w10, [], [])).toBe(false);
+    expect(isUnlocked(w10, ['w10'], [])).toBe(false); // unlocked 列表救不了门控
+    expect(isUnlocked(w10, [], OTHER8)).toBe(false);
+    expect(isUnlocked(w10, [], OTHER9)).toBe(true);
+  });
+
+  it('自己的印章不算数', () => {
+    expect(isUnlocked(w10, [], [...OTHER8, 'w10'])).toBe(false); // 8 他印 + 自印 = 8
+  });
+
+  it('availableWorlds / worldProbabilities 随印章集齐放行 W10', () => {
+    expect(availableWorlds([w1, w10], [], OTHER8).map((x) => x.id)).toEqual(['w1']);
+    expect(availableWorlds([w1, w10], [], OTHER9).map((x) => x.id)).toEqual(['w1', 'w10']);
+    const p8 = worldProbabilities([w1, w10], {}, itemsDb, [], OTHER8);
+    expect(p8.map((p) => p.worldId)).toEqual(['w1']);
+    const p9 = worldProbabilities([w1, w10], {}, itemsDb, [], OTHER9);
+    expect(p9.map((p) => p.worldId)).toEqual(['w1', 'w10']);
+  });
+
+  it('pickWorld：集齐前 200 次不中，集齐后必中', () => {
+    const rng = mulberry32(5);
+    for (let i = 0; i < 200; i++) {
+      expect(pickWorld(rng, [w1, w10], {}, itemsDb, [], OTHER8).id).toBe('w1');
+    }
+    let saw10 = false;
+    const rng2 = mulberry32(6);
+    for (let i = 0; i < 200; i++) {
+      if (pickWorld(rng2, [w1, w10], {}, itemsDb, [], OTHER9).id === 'w10') saw10 = true;
+    }
+    expect(saw10).toBe(true); // 五五开，200 次必现
   });
 });

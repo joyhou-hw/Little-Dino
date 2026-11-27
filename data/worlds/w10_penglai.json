@@ -1,0 +1,131 @@
+{
+  "id": "w10",
+  "name": "蓬莱仙山",
+  "unlockCost": 0,
+  "gate": { "stamps": 9 },
+  "duration": { "min": 12, "max": 48, "unit": "h" },
+  "stamina": { "terrainMul": 1.2, "model": "stamina" },
+  "map": {
+    "gen": "static",
+    "start": "cloud-gate",
+    "nodes": [
+      {
+        "id": "cloud-gate",
+        "name": "云阶天门",
+        "souvenirs": ["cloud-sand"],
+        "events": [
+          "天门在云海里若隐若现，小恐龙一级一级数着台阶往上爬。",
+          "守门的仙鹤点了点头，算是打过招呼。"
+        ],
+        "postcardBg": "pl-gate"
+      },
+      {
+        "id": "lingzhi-field",
+        "name": "灵芝草原",
+        "souvenirs": ["lingzhi-bud", "dawn-feather"],
+        "events": [
+          "六角的灵芝伞盖层层叠叠，露水顺着伞沿滚成珍珠。",
+          "云絮低低地拂过草尖，小恐龙伸手就能摸到云。"
+        ],
+        "postcardBg": "pl-field"
+      },
+      {
+        "id": "jade-spring",
+        "name": "玉髓温泉",
+        "souvenirs": ["jade-pebble", "pearl-dew"],
+        "events": [
+          "泉水温润如玉，泡得鳞片都亮了。",
+          "泉底的卵石被岁月磨得圆圆满满。"
+        ],
+        "postcardBg": "pl-spring",
+        "poses": ["look", "wave", "sleep", "soak"]
+      },
+      {
+        "id": "immortal-orchard",
+        "name": "蟠桃仙林",
+        "souvenirs": ["immortal-peach", "peach-blossom"],
+        "events": [
+          "桃林里每一颗果子都泛着淡淡的金光。",
+          "风一吹，花瓣落成了粉色的雪。"
+        ],
+        "postcardBg": "pl-orchard"
+      },
+      {
+        "id": "crane-valley",
+        "name": "白鹤仙谷",
+        "souvenirs": ["crane-feather", "cloud-cushion"],
+        "events": [
+          "白鹤群在谷间起落，翅尖把云海划出一道道涟漪。",
+          "小恐龙躺在云朵软垫上，差点睡着。"
+        ],
+        "postcardBg": "pl-valley"
+      },
+      {
+        "id": "silver-fall",
+        "name": "银河落瀑",
+        "souvenirs": ["silver-vial", "rainbow-jade"],
+        "events": [
+          "瀑布自云端垂落，水花在半空就化成了雾。",
+          "雾气里悬着一环小小的七彩。"
+        ],
+        "postcardBg": "pl-fall"
+      },
+      {
+        "id": "bell-canyon",
+        "name": "钟乳仙谷",
+        "souvenirs": ["stalactite-flower", "shell-bell"],
+        "events": [
+          "钟乳石在谷中低低和鸣，像谁在轻轻摇一只海贝风铃。",
+          "石花一簇一簇开着，千年才长一寸。"
+        ],
+        "postcardBg": "pl-canyon"
+      },
+      {
+        "id": "summit",
+        "name": "仙山之巅",
+        "weight": 3,
+        "souvenirs": ["star-petal", "summit-lotus"],
+        "events": [
+          "登顶的一刻，九个世界的风同时吹来，明信片上的图案轻轻发亮。",
+          "金莲在云海尽头升起——终章，也是新的开头。"
+        ],
+        "postcardBg": "pl-summit",
+        "poses": ["look", "wave", "soak", "tardi"]
+      }
+    ],
+    "edges": [
+      { "a": "cloud-gate", "b": "lingzhi-field", "terrain": "plain", "cost": 10 },
+      { "a": "lingzhi-field", "b": "jade-spring", "terrain": "volcano", "cost": 30 },
+      { "a": "cloud-gate", "b": "immortal-orchard", "terrain": "forest", "cost": 15 },
+      { "a": "immortal-orchard", "b": "crane-valley", "terrain": "forest", "cost": 20 },
+      { "a": "crane-valley", "b": "silver-fall", "terrain": "mountain", "cost": 25 },
+      { "a": "immortal-orchard", "b": "jade-spring", "terrain": "volcano", "cost": 30 },
+      { "a": "lingzhi-field", "b": "bell-canyon", "terrain": "rocky", "cost": 20 },
+      { "a": "bell-canyon", "b": "silver-fall", "terrain": "rocky", "cost": 15 },
+      { "a": "crane-valley", "b": "summit", "terrain": "mountain", "cost": 20 },
+      { "a": "silver-fall", "b": "summit", "terrain": "mountain", "cost": 30 }
+    ]
+  },
+  "souvenirs": {
+    "cloud-sand": { "name": "云阶霞砂" },
+    "lingzhi-bud": { "name": "仙灵芝" },
+    "dawn-feather": { "name": "晨光羽" },
+    "jade-pebble": { "name": "温泉玉髓" },
+    "pearl-dew": { "name": "珍珠露" },
+    "immortal-peach": { "name": "蟠桃玉核" },
+    "peach-blossom": { "name": "蟠桃花瓣" },
+    "crane-feather": { "name": "仙鹤翎羽" },
+    "cloud-cushion": { "name": "云朵软垫" },
+    "silver-vial": { "name": "银河水滴" },
+    "rainbow-jade": { "name": "七彩玉" },
+    "stalactite-flower": { "name": "钟乳石花" },
+    "shell-bell": { "name": "海贝风铃" },
+    "star-petal": { "name": "星落花瓣" },
+    "summit-lotus": { "name": "仙山金莲" }
+  },
+  "weights": { "base": 10 },
+  "features": {},
+  "cardStyle": { "skin": "watercolor", "frame": "plain" },
+  "stamp": "penglai-stamp",
+  "title": "终章·九界归一"
+}

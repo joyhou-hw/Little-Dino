@@ -1,0 +1,114 @@
+{
+  "id": "w7",
+  "name": "取经路",
+  "unlockCost": 12,
+  "duration": { "min": 12, "max": 48, "unit": "h" },
+  "stamina": { "terrainMul": 1.4, "model": "stamina" },
+  "progressTotal": 81,
+  "map": {
+    "gen": "static",
+    "start": "changan",
+    "nodes": [
+      {
+        "id": "changan",
+        "name": "长安城门",
+        "souvenirs": ["travel-warrant"],
+        "events": ["城门吏在文牒上盖了个火漆印，叮嘱路上小心。", "长街尽头的晨钟响了，小恐龙背起小包袱出了城。"],
+        "poses": ["wave"],
+        "postcardBg": "xw-changan"
+      },
+      {
+        "id": "liangshan",
+        "name": "两界山",
+        "souvenirs": ["peak-token"],
+        "events": ["半山腰的巨石压着一句旧偈语，苔痕斑斑。", "山风穿峡而过，呜呜地像谁在吹埙。"],
+        "poses": ["look", "wave", "tardi"],
+        "postcardBg": "xw-liangshan"
+      },
+      {
+        "id": "gaolao",
+        "name": "高老庄",
+        "souvenirs": ["farm-cake"],
+        "events": ["庄户人家蒸了新米糕，硬塞给小恐龙两块。", "老庄主絮絮叨叨讲起庄里那位『上门女婿』的旧事。"],
+        "poses": ["look", "sleep", "soak"],
+        "postcardBg": "xw-gaolao"
+      },
+      {
+        "id": "liusha",
+        "name": "流沙河",
+        "souvenirs": ["river-rosary"],
+        "events": ["河面飘着浅浅的月光，渡船的灯远远亮着。", "老艄公把一串旧念珠挂在船头：『图个平安。』"],
+        "poses": ["look", "soak"],
+        "postcardBg": "xw-liusha"
+      },
+      {
+        "id": "tongtian",
+        "name": "通天河",
+        "souvenirs": ["ice-fish-charm"],
+        "events": ["冰面下鱼影绰绰，小恐龙踩着冰碴跳了一路。", "渡口的老鼋探头看了看天色，又慢悠悠沉下去。"],
+        "poses": ["look", "wave", "tardi"],
+        "postcardBg": "xw-tongtian"
+      },
+      {
+        "id": "huoyan",
+        "name": "火焰山",
+        "weight": 2,
+        "souvenirs": ["fan-leaf"],
+        "events": ["赭红色的山体滚烫，热浪把远景蒸得扭曲。", "有人在山脚兜售芭蕉扇的叶子，说是『仿版』。"],
+        "poses": ["look", "wave"],
+        "postcardBg": "xw-huoyan"
+      },
+      {
+        "id": "panling",
+        "name": "盘丝岭",
+        "souvenirs": ["ridge-silk"],
+        "events": ["山径缠着亮晶晶的细丝，晨露在上面排成串。", "蛛网挂了满坡，小恐龙小心地从丝线下钻过去。"],
+        "poses": ["look", "sleep"],
+        "postcardBg": "xw-panling"
+      },
+      {
+        "id": "xiaoleiyin",
+        "name": "小雷音",
+        "souvenirs": ["bell-echo"],
+        "events": ["钟磬声从雾里荡出来，一层一层像涟漪。", "小小石龛前落满了香灰，小恐龙合爪拜了拜。"],
+        "poses": ["look", "soak", "sleep"],
+        "postcardBg": "xw-xiaoleiyin"
+      },
+      {
+        "id": "lingshan",
+        "name": "灵山",
+        "weight": 3,
+        "souvenirs": ["golden-lotus"],
+        "events": ["金莲从云海里升起，八十一难在这一刻圆满。", "山门前的老树落下一片金叶，正落在小恐龙的包袱上。"],
+        "poses": ["look", "wave", "soak"],
+        "postcardBg": "xw-lingshan"
+      }
+    ],
+    "edges": [
+      { "a": "changan", "b": "liangshan", "terrain": "plain", "cost": 7 },
+      { "a": "liangshan", "b": "gaolao", "terrain": "forest", "cost": 6 },
+      { "a": "gaolao", "b": "liusha", "terrain": "rocky", "cost": 7 },
+      { "a": "liusha", "b": "tongtian", "terrain": "plain", "cost": 6 },
+      { "a": "tongtian", "b": "huoyan", "terrain": "volcano", "cost": 9 },
+      { "a": "huoyan", "b": "panling", "terrain": "rocky", "cost": 8 },
+      { "a": "panling", "b": "xiaoleiyin", "terrain": "forest", "cost": 7 },
+      { "a": "xiaoleiyin", "b": "lingshan", "terrain": "mountain", "cost": 8 }
+    ]
+  },
+  "souvenirs": {
+    "travel-warrant": { "name": "通关文牒" },
+    "peak-token": { "name": "两界山令牌" },
+    "farm-cake": { "name": "庄户米糕" },
+    "river-rosary": { "name": "河沙念珠" },
+    "ice-fish-charm": { "name": "冰河鱼符" },
+    "fan-leaf": { "name": "芭蕉扇叶" },
+    "ridge-silk": { "name": "盘丝亮丝" },
+    "bell-echo": { "name": "钟磬余音" },
+    "golden-lotus": { "name": "灵山金莲" }
+  },
+  "weights": { "base": 10 },
+  "features": {},
+  "cardStyle": { "skin": "watercolor", "frame": "plain" },
+  "stamp": "journey-stamp",
+  "title": "八十一难"
+}

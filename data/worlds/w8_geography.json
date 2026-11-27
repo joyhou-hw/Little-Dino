@@ -1,0 +1,95 @@
+{
+  "id": "w8",
+  "name": "环球地理走廊",
+  "unlockCost": 12,
+  "duration": { "min": 6, "max": 24, "unit": "h" },
+  "stamina": { "terrainMul": 1.2, "model": "stamina" },
+  "map": {
+    "gen": "static",
+    "start": "port",
+    "nodes": [
+      {
+        "id": "port",
+        "name": "出发港",
+        "souvenirs": ["lighthouse-stamp"],
+        "events": ["汽笛长鸣，灯塔在暮色里一明一灭。", "水手们把缆绳抛上甲板，顺路捎小恐龙一程。"],
+        "poses": ["wave"],
+        "postcardBg": "geo-port"
+      },
+      {
+        "id": "polar",
+        "name": "极地冰原",
+        "weight": 2,
+        "souvenirs": ["aurora-ice"],
+        "events": ["极光像一条绿丝绒的河，缓缓淌过整片天空。", "冰面下传来鲸歌，隔着几米厚的蓝冰依然辽阔。"],
+        "poses": ["look", "wave", "tardi"],
+        "postcardBg": "geo-polar"
+      },
+      {
+        "id": "desert",
+        "name": "沙漠绿洲",
+        "souvenirs": ["desert-rose"],
+        "events": ["绿洲的椰枣树荫下，小恐龙灌了满满一水壶。", "沙丘曲线被落日描成金红色，驼铃远远近近。"],
+        "poses": ["look", "soak", "sleep"],
+        "postcardBg": "geo-desert"
+      },
+      {
+        "id": "rainforest",
+        "name": "雨林树冠",
+        "souvenirs": ["canopy-vine"],
+        "events": ["巨嘴鸟落在小恐龙旁边的枝头，歪头端详它。", "雨点砸在层层叠叠的叶子上，滴成了绿色的小鼓点。"],
+        "poses": ["look", "wave"],
+        "postcardBg": "geo-rainforest"
+      },
+      {
+        "id": "alpine",
+        "name": "高原垭口",
+        "souvenirs": ["snowline-pebble"],
+        "events": ["垭口的风把云吹成一缕一缕，经幡猎猎作响。", "雪线以上安静极了，只有小恐龙自己的脚印。"],
+        "poses": ["look", "tardi", "sleep"],
+        "postcardBg": "geo-alpine"
+      },
+      {
+        "id": "island",
+        "name": "环礁小岛",
+        "souvenirs": ["coral-sand"],
+        "events": ["潮水送来一只寄居蟹，横着走了个来回。", "夕阳把环礁内的浅海烧成一片碎金。"],
+        "poses": ["look", "wave", "soak"],
+        "postcardBg": "geo-island"
+      },
+      {
+        "id": "geyser",
+        "name": "地热间歇泉",
+        "souvenirs": ["geyser-mineral"],
+        "events": ["泉水准时腾起，白雾里映出一道小小的虹。", "地面的每一道裂缝都在咕嘟咕嘟吐泡泡。"],
+        "poses": ["look", "wave", "sleep"],
+        "postcardBg": "geo-geyser"
+      }
+    ],
+    "edges": [
+      { "a": "port", "b": "polar", "terrain": "rocky", "cost": 8, "climate": "polar" },
+      { "a": "port", "b": "desert", "terrain": "plain", "cost": 7, "climate": "desert" },
+      { "a": "port", "b": "rainforest", "terrain": "forest", "cost": 6 },
+      { "a": "polar", "b": "alpine", "terrain": "mountain", "cost": 9, "climate": "polar" },
+      { "a": "desert", "b": "geyser", "terrain": "volcano", "cost": 8, "climate": "desert" },
+      { "a": "rainforest", "b": "island", "terrain": "plain", "cost": 5 },
+      { "a": "island", "b": "geyser", "terrain": "rocky", "cost": 6 },
+      { "a": "rainforest", "b": "desert", "terrain": "forest", "cost": 8 },
+      { "a": "island", "b": "alpine", "terrain": "rocky", "cost": 9 }
+    ]
+  },
+  "souvenirs": {
+    "lighthouse-stamp": { "name": "灯塔纪念章" },
+    "aurora-ice": { "name": "极光冰晶" },
+    "desert-rose": { "name": "沙漠玫瑰石" },
+    "canopy-vine": { "name": "树冠藤环" },
+    "snowline-pebble": { "name": "雪线砾石" },
+    "coral-sand": { "name": "珊瑚砂" },
+    "geyser-mineral": { "name": "间歇泉矿" }
+  },
+  "weights": { "base": 10, "compass": { "compass-grid": 3 } },
+  "features": { "climateGear": true },
+  "cardStyle": { "skin": "watercolor", "frame": "plain" },
+  "stamp": "geo-stamp",
+  "title": "环球走廊"
+}
