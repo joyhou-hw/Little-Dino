@@ -71,6 +71,8 @@ export function migrate(data) {
   if (v === 2) d = migrateV2to3(d);
   v = d.ver;
   if (v === 3) d = migrateV3to4(d);
+  v = d.ver;
+  if (v === 4) d = migrateV4to5(d);
   return d;
 }
 
@@ -124,6 +126,15 @@ function migrateV3to4(d) {
     knowledge: Array.isArray(d.knowledge) ? d.knowledge : [],
     companion: d.companion && typeof d.companion === 'object' ? d.companion : null,
     progress: d.progress && typeof d.progress === 'object' ? d.progress : {},
+  };
+}
+
+/** v4 → v5：M6 庭院新增 苹果树（老档直接熟透，摇一摇就有惊喜） */
+function migrateV4to5(d) {
+  return {
+    ...d,
+    ver: 5,
+    tree: d.tree && typeof d.tree === 'object' ? d.tree : { readyAt: 0 },
   };
 }
 

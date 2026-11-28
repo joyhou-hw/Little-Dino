@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
-  initState, advance, harvestClover, digPit, dayKey, buyItem, unlockWorld,
+  initState, advance, harvestClover, digPit, dayKey, buyItem, unlockWorld, shakeTree, treeTotal,
   CAP_MS, EASTER_MS, CLOVER_SLOTS, GROW_MIN_MS, GROW_MAX_MS, SCHEMA_VER,
+  TREE_MIN_MS, TREE_MAX_MS,
 } from '../js/core/engine.js';
 import { mulberry32 } from '../js/core/rng.js';
 
@@ -228,5 +229,45 @@ describe('unlockWorld 世界解锁（化石碎片付账）', () => {
     expect(unlockWorld(s, 'w-gate', GCTX)).toEqual({ ok: false, reason: 'gate' });
     expect(s.fossils).toBe(99);   // 不扣费
     expect(s.unlocked).toEqual([]); // 不入列表
+  });
+});
+
+describe('苹果树（M6：tree / shakeTree / treeTotal）', () => {
+  it('initState 带苹果树，首茬 2~6h 内熟透', () => {
+    const s = freshState();
+    expect(s.tree).toBeDefined();
+    expect(s.tree.readyAt).toBeGreaterThanOrEqual(T0 + TREE_MIN_MS);
+    expect(s.tree.readyAt).toBeLessThanOrEqual(T0 + TREE_MAX_MS);
+  });
+  it('treeTotal 确定性且取值 2~5', () => {
+    for (let i = 0; i < 50; i++) {
+      const sid = `save-${i}`;
+      const readyAt = T0 + i * 123_456;
+      expect(treeTotal(sid, readyAt)).toBe(treeTotal(sid, readyAt)); // 同参同值
+      expect(treeTotal(sid, readyAt)).toBeGreaterThanOrEqual(2);
+      expect(treeTotal(sid, readyAt)).toBeLessThanOrEqual(5);
+    }
+  });
+  it('未熟摇树：reason=raw，不进账、不重排下一茬', () => {
+    const s = freshState();
+    const purse0 = s.purse;
+    const readyAt0 = s.tree.readyAt;
+    const r = shakeTree(s, readyAt0 - 1, mulberry32(7));
+    expect(r).toEqual({ ok: false, reason: 'raw', readyAt: readyAt0 });
+    expect(s.purse).toBe(purse0);
+    expect(s.tree.readyAt).toBe(readyAt0);
+  });
+  it('熟透摇树：purse += 整树个数，下一茬重排在 2~6h 后', () => {
+    const s = freshState();
+    s.purse = 10;
+    const ripeAt = s.tree.readyAt;
+    const expectTotal = treeTotal(s.saveId, ripeAt);
+    const r = shakeTree(s, ripeAt, mulberry32(7));
+    expect(r.ok).toBe(true);
+    expect(r.got).toBe(expectTotal);
+    expect(s.purse).toBe(10 + expectTotal);
+    expect(r.purse).toBe(s.purse);
+    expect(s.tree.readyAt).toBeGreaterThanOrEqual(ripeAt + TREE_MIN_MS);
+    expect(s.tree.readyAt).toBeLessThanOrEqual(ripeAt + TREE_MAX_MS);
   });
 });

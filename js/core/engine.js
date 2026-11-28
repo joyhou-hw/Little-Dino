@@ -8,21 +8,31 @@
  * 约定：本模块全部为纯函数（不触碰 DOM / localStorage / Date.now），
  *       由 main.js 注入 now 与 rng —— 便于 Vitest 单测时间快照。
  */
-import { randInt, randRange } from './rng.js';
+import { hashSeed, randInt, randRange } from './rng.js';
 import { settleTrip } from './trip.js';
 
-export const SCHEMA_VER = 4;
+export const SCHEMA_VER = 5;
 
 /** 单次补算封顶：24h（requirements §8 时间作弊策略） */
 export const CAP_MS = 24 * 60 * 60 * 1000;
 /** 离线超过 7 天：庭院出现戴墨镜小恐龙彩蛋（不惩罚，幽默化） */
 export const EASTER_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** 三叶草田：20 槽位（requirements §3.1） */
+/** 三叶草田：20 槽位（requirements §3.1；视觉上呈现为麦子/西红柿等多品种“粮食”） */
 export const CLOVER_SLOTS = 20;
 /** 单株重生 5min ~ 4h（原型同款参数；上限抑制挂机刷草） */
 export const GROW_MIN_MS = 5 * 60 * 1000;
 export const GROW_MAX_MS = 4 * 60 * 60 * 1000;
+
+/** 苹果树（M6 UI）：结果周期 2~6h 随机；视觉成长跨度 4h */
+export const TREE_MIN_MS = 2 * 60 * 60 * 1000;
+export const TREE_MAX_MS = 6 * 60 * 60 * 1000;
+export const TREE_SPAN_MS = 4 * 60 * 60 * 1000;
+
+/** 某一茬苹果的个数（2~5，按 saveId+readyAt 确定性派生，渲染与收获共用） */
+export function treeTotal(saveId, readyAt) {
+  return 2 + (hashSeed(`${saveId}|tree|${readyAt}`) % 4);
+}
 
 /** 本地日历日 key（沙坑“每日一次”按自然日重置） */
 export function dayKey(ts) {
@@ -49,10 +59,11 @@ export function initState(now, rng, starterKit = {}) {
     saveId: 'sd-' + Math.floor(rng() * 1e9).toString(36),
     lastSeen: now,
     longGone: false,          // 超 7 天彩蛋标记（持久）
-    clovers,                 // 20 槽三叶草田
-    purse: 0,                // 三叶草货币
+    clovers,                 // 20 槽粮食田（数值统一记入 purse）
+    purse: 0,                // 粮食货币（三叶草/麦子/西红柿/苹果…视觉多品种，数值一个）
     fossils: 0,              // 化石碎片货币
     pit: { lastDigDay: null },// 沙坑：每日一次
+    tree: { readyAt: now + randRange(rng, TREE_MIN_MS, TREE_MAX_MS) }, // 苹果树：下次熟透时间
     trip: null,              // M2：预计算旅行（出发瞬间生成，归家结算后清除）
     inventory: { ...starterKit }, // 装备背包（含新手包）
     unlocked: [],            // M3：已用化石解锁的世界 id（免费世界不进列表）
@@ -140,6 +151,16 @@ export function digPit(state, now, rng) {
  * 商店购买：三叶草付账，装备入背包。
  * @returns {{ok: boolean, reason?: string, purse?: number}} 余额不足 reason='poor'
  */
+/** 摇苹果树：熟透时收下整树苹果（入 purse 粮食），并排下一茬 */
+export function shakeTree(state, now, rng) {
+  const readyAt = state.tree?.readyAt ?? Infinity;
+  if (readyAt > now) return { ok: false, reason: 'raw', readyAt };
+  const total = treeTotal(state.saveId, readyAt);
+  state.purse += total;
+  state.tree = { readyAt: now + randRange(rng, TREE_MIN_MS, TREE_MAX_MS) };
+  return { ok: true, got: total, purse: state.purse };
+}
+
 export function buyItem(state, itemId, itemsDb) {
   const it = itemsDb?.[itemId];
   if (!it) return { ok: false, reason: 'no-item' };

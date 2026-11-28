@@ -46,6 +46,21 @@
   --ill-night: #2c3a5c;
   --ill-star: #f4e9c8;
   --ill-moon: #f0e7c0;
+  /* 庭院作物与苹果树（M6：多品种粮食，数值统一） */
+  --ill-wheat: #e5c95e;
+  --ill-wheat-d: #c2a33f;
+  --ill-tomato: #e05d5d;
+  --ill-carrot: #ef8f4d;
+  --ill-apple: #e05d5d;
+  --ill-apple-green: #a8c66c;
+  --ill-trunk: #8a5a3b;
+  --ill-leaf: #4f9c58;
+  --ill-fossil: #e7d9b8;
+  --ill-fossil-d: #c4b48c;
+  /* 环境天气（env-* class 覆盖 --ill-sky，见 scenes.css） */
+  --ill-cloud: #eef1f5;
+  --ill-cloud-d: #93a3b8;
+  --ill-rain: #7d95b5;
 
   /* 尺寸 token */
   --fs-s: 12px;

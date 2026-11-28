@@ -6,11 +6,11 @@
 
 export function renderStatusBar(el, state) {
   el.innerHTML = `
-    <div class="capsule" title="三叶草">
-      ${svgClover()}
+    <div class="capsule cap-purse" title="粮食">
+      ${svgGrain()}
       <span class="capsule-num">${state.purse}</span>
     </div>
-    <div class="capsule" title="化石碎片">
+    <div class="capsule cap-fossils" title="化石碎片">
       ${svgFossil()}
       <span class="capsule-num">${state.fossils}</span>
     </div>`;
@@ -75,10 +75,14 @@ export function toast(msg) {
 
 /* ---------- 内联小图标 ---------- */
 
-function svgClover() {
+/** 粮食货币图标：一株麦穗（庭院的“粮食”多品种，数值统一） */
+function svgGrain() {
   return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 21v-7" stroke="#3e8e4e" stroke-width="2" stroke-linecap="round"/>
-    <path d="M12 12C8 12 6 9.5 6 7.5 6 5 8 4 10 4.5c.8.2 1.6.8 2 1.5.4-.7 1.2-1.3 2-1.5C16 4 18 5 18 7.5 18 9.5 16 12 12 12z" fill="#57b364" stroke="#3e8e4e" stroke-width="1.2"/>
+    <path d="M12 22V9M7 22V11M17 22V11" stroke="#c2a33f" stroke-width="1.8" stroke-linecap="round"/>
+    <g fill="#e5c95e" stroke="#c2a33f" stroke-width="1">
+      <ellipse cx="12" cy="6" rx="3.4" ry="5"/><ellipse cx="7" cy="8" rx="2.8" ry="4.2"/><ellipse cx="17" cy="8" rx="2.8" ry="4.2"/>
+    </g>
+    <path d="M12 1v4M9.5 2.5l1 3M14.5 2.5l-1 3" stroke="#c2a33f" stroke-width="1.2" stroke-linecap="round"/>
   </svg>`;
 }
 

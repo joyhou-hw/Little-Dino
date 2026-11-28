@@ -3,7 +3,7 @@
  * 无游戏循环：打开页面 / 切回标签页 / 每分钟唤醒 → advance 结算 → 存档 → 渲染。
  * 静态数据：data/items.json + data/worlds/*.json（fetch 失败降级为空列表，旅行暂不可用）。
  */
-import { initState, advance, harvestClover, digPit, buyItem, unlockWorld } from './core/engine.js';
+import { initState, advance, harvestClover, digPit, buyItem, unlockWorld, shakeTree } from './core/engine.js';
 import { depart as departTrip } from './core/trip.js';
 import { mulberry32 } from './core/rng.js';
 import { load, save } from './save/store.js';
@@ -132,12 +132,23 @@ const actions = {
   buy(itemId) {
     const r = buyItem(state, itemId, itemsDb);
     if (!r.ok) {
-      toast(r.reason === 'poor' ? '三叶草不够啦，先去庭院收一收' : '这件商品下架了');
+      toast(r.reason === 'poor' ? '粮食不够啦，去庭院收一收、摇摇苹果树' : '这件商品下架了');
       return r;
     }
     save(state);
     renderStatusBar(statusEl, state);
     renderRoute();
+    return r;
+  },
+  /** 摇苹果树：熟透时满树苹果入粮仓，没熟先等等 */
+  shake() {
+    const r = shakeTree(state, Date.now(), Math.random);
+    if (!r.ok) {
+      toast('苹果还没熟透，再等等');
+      return r;
+    }
+    save(state);
+    renderStatusBar(statusEl, state);
     return r;
   },
   /** 化石碎片解锁世界（W2/W5 等付费世界；W1 恒免费） */

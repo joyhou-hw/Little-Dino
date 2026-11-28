@@ -188,10 +188,15 @@ describe('M4 v3 → v4 迁移（知识卡 / 妖怪伙伴 / 线性进度）', () 
     expect(m.tripsDone).toBe(2);
   });
 
-  it('v4 存档直通（不重复套字段）', () => {
+  it('v4 存档升级 v5：直通原字段 + 补默认苹果树', () => {
     const v4 = { ...v3, ver: 4, knowledge: ['k-x'], companion: { id: 'fox-nine', name: '九尾狐' }, progress: { w7: 5 } };
     const m = migrate(v4);
-    expect(m).toEqual(v4);
+    expect(m).toEqual({ ...v4, ver: 5, tree: { readyAt: 0 } });
+  });
+
+  it('v4 存档已带合法 tree 时原样保留', () => {
+    const v4 = { ...v3, ver: 4, tree: { readyAt: 12345 } };
+    expect(migrate(v4).tree).toEqual({ readyAt: 12345 });
   });
 
   it('脏字段兜底：非数组 knowledge 清空、非对象 progress 重置', () => {

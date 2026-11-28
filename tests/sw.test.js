@@ -40,7 +40,7 @@ function loadSW({ networkFail = false } = {}) {
   const cachesMock = {
     open: async () => cache,
     match: (req) => cache.match(req),
-    keys: async () => ['travel-dino-v1', 'old-cache-1'],
+    keys: async () => ['fake-old-a', 'fake-old-b'],
     delete: async (name) => {
       deletedCaches.push(name);
       return true;
@@ -113,7 +113,7 @@ describe('sw 预缓存清单', () => {
     const ev = makeWaitUntilEvent();
     listeners.activate(ev);
     await ev.promise;
-    expect(deletedCaches).toEqual(['old-cache-1']);
+    expect(deletedCaches).toEqual(['fake-old-a', 'fake-old-b']);
   });
 });
 

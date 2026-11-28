@@ -1,10 +1,16 @@
 /**
  * 庭院场景（ui/scenes/yard.js）
- * 每日常驻屏：收草 / 挖沙坑 / 邮箱(占位) / 居家小恐龙 / 打包入口。
- * 一屏内完成全部日常操作，无滚动（ui-design §2①）。
+ * 每日常驻屏：收粮食（三叶草/麦子/西红柿/胡萝卜多品种） / 摇苹果树 / 挖沙坑 /
+ * 邮箱 / 居家小恐龙（随机位置·随时段状态） / 打包入口。
+ * 天空走 env.js（时段 × 天气，与屋内窗外同源）；一屏无滚动（ui-design §2①）。
  */
 import { fmtTime } from '../widgets.js';
-/** 20 株三叶草的固定坐标（避开小径/小屋/沙坑/邮箱） */
+import { hashSeed } from '../../core/rng.js';
+import { dayKey, TREE_SPAN_MS, treeTotal } from '../../core/engine.js';
+import { getEnv, envClass, yardSkySvg } from '../env.js';
+import { dinoSvg } from '../dino.js';
+
+/** 20 株粮食的固定坐标（避开小径/小屋/沙坑/邮箱/苹果树） */
 const CLOVER_SPOTS = [
   [28, 352], [66, 370], [30, 412], [58, 392], [150, 362],
   [185, 350], [215, 372], [322, 372], [350, 352], [332, 432],
@@ -12,24 +18,57 @@ const CLOVER_SPOTS = [
   [245, 515], [290, 508], [335, 520], [255, 430], [22, 518],
 ];
 
+/** 视觉品种（数值仍统一入 purse“粮食”） */
+const CROPS = [
+  { id: 'clover', name: '三叶草' },
+  { id: 'wheat', name: '麦子' },
+  { id: 'tomato', name: '西红柿' },
+  { id: 'carrot', name: '胡萝卜' },
+];
+
+/** 小恐龙的候选位置（当天同时段稳定，按时段轮换） */
+const DINO_SPOTS = [
+  { x: 146, y: 336, where: '门前' },
+  { x: 238, y: 300, where: '小屋旁' },
+  { x: 296, y: 448, where: '沙坑边' },
+  { x: 60, y: 452, where: '西边草地上' },
+];
+
 const NAGS = [
   '今天想去哪儿玩呢…', '远方的风是什么味道？', '收拾收拾就出发！',
-  '门前的小路通向远方。', '三叶草又长出来啦。', '背上小行囊，天下我都闯。',
+  '门前的小路通向远方。', '粮食又长出来啦。', '背上小行囊，天下我都闯。',
 ];
+
+const SLEEP_NAGS = [
+  '（说梦话）苹果…大苹果…', '（翻身）唔…再睡五分钟…', '（梦话）下一站…去海边…',
+];
+
+/** 飞舞收获物的小图（26×26） */
+const FLIERS = {
+  clover: '<svg viewBox="0 0 26 26"><path d="M13 23 V11" stroke="var(--ill-clover-d)" stroke-width="2.5" stroke-linecap="round"/><path d="M13 11 C5 9 3 2 7 0 C11 -2 13 1 13 5 C13 1 15 -2 19 0 C23 2 21 9 13 11Z" fill="var(--ill-clover)"/></svg>',
+  wheat: '<svg viewBox="0 0 26 26"><path d="M13 24 V8" stroke="var(--ill-wheat-d)" stroke-width="2" stroke-linecap="round"/><ellipse cx="13" cy="8" rx="4" ry="7" fill="var(--ill-wheat)"/><path d="M13 1 v4 M10 3 l2 3 M16 3 l-2 3" stroke="var(--ill-wheat-d)" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  tomato: '<svg viewBox="0 0 26 26"><circle cx="13" cy="15" r="8" fill="var(--ill-tomato)"/><path d="M13 7 l-3 -3 M13 7 l3 -3 M13 7 v-4" stroke="var(--ill-clover-d)" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  carrot: '<svg viewBox="0 0 26 26"><path d="M13 24 l-4 -12 q4 -6 8 0 Z" fill="var(--ill-carrot)"/><path d="M13 10 l-4 -5 M13 10 l0 -6 M13 10 l4 -5" stroke="var(--ill-clover-d)" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  apple: '<svg viewBox="0 0 26 26"><circle cx="13" cy="15" r="8" fill="var(--ill-apple)"/><path d="M13 7 q1 -4 4 -4" stroke="var(--ill-trunk)" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="5" rx="4" ry="2.5" fill="var(--ill-clover)"/></svg>',
+  fossil: '<svg viewBox="0 0 26 26"><path d="M3 14 q10 -16 20 0 q-6 9 -20 0 Z" fill="var(--ill-fossil)"/><path d="M7 13 q6 -8 12 0" stroke="var(--ill-fossil-d)" stroke-width="1.5" fill="none"/></svg>',
+};
 
 let nagIdx = 0;
 
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
 export function renderYard(el, state, actions, now = Date.now()) {
+  const env = getEnv(now, state.saveId);
+  const dinoSpot = state.trip
+    ? null
+    : DINO_SPOTS[hashSeed(`${state.saveId}|dino|${dayKey(now)}|${env.phase}`) % DINO_SPOTS.length];
+  const asleep = env.phase === 'night';
   el.innerHTML = `
   <div class="yard-wrap">
-    <svg class="yard" viewBox="0 0 375 560" role="img" aria-label="庭院">
-      <!-- 天空与远景 -->
+    <svg class="yard ${envClass(env)}" viewBox="0 0 375 560" role="img" aria-label="庭院">
+      <!-- 天空与远景（时段 × 天气，与屋内窗外同源） -->
       <rect width="375" height="560" fill="var(--ill-sky)"/>
-      <circle cx="322" cy="66" r="26" fill="var(--ill-sun)"/>
-      <g fill="#ffffff" opacity=".9">
-        <ellipse cx="70" cy="86" rx="30" ry="13"/><ellipse cx="92" cy="80" rx="18" ry="10"/>
-        <ellipse cx="236" cy="128" rx="24" ry="11"/>
-      </g>
+      ${yardSkySvg(env)}
       <path d="M0 330 Q60 268 130 322 T300 316 T375 300 L375 340 L0 340 Z" fill="var(--ill-hill)"/>
       <rect y="320" width="375" height="240" fill="var(--ill-ground)"/>
 
@@ -81,7 +120,12 @@ export function renderYard(el, state, actions, now = Date.now()) {
         <rect x="198" y="312" width="14" height="9" rx="3" fill="var(--ill-brass)"/>
       </g>
 
-      <!-- 沙坑（每日一次） -->
+      <!-- 苹果树（摇一摇收粮食） -->
+      <g class="tree-spot" transform="translate(322,302)">
+        ${treeSvg(state, now)}
+      </g>
+
+      <!-- 沙坑（每日一次，挖出化石碎片） -->
       <g class="sandpit ${state.pit.lastDigDay ? 'dug' : ''}" role="button" aria-label="沙坑">
         <ellipse cx="100" cy="500" rx="60" ry="34" fill="var(--ill-sand)"/>
         <ellipse cx="100" cy="500" rx="60" ry="34" fill="none" stroke="var(--ill-sand-d)" stroke-width="3"/>
@@ -95,8 +139,8 @@ export function renderYard(el, state, actions, now = Date.now()) {
         </g>
       </g>
 
-      <!-- 三叶草田（20 槽） -->
-      <g class="clover-field">${CLOVER_SPOTS.map((p, i) => cloverSvg(i, p, state.clovers[i], now)).join('')}</g>
+      <!-- 粮食田（20 槽 · 多品种 · 小苗/开花/成熟三阶段） -->
+      <g class="clover-field">${CLOVER_SPOTS.map((p, i) => cropSvg(state.saveId, i, p, state.clovers[i], now)).join('')}</g>
 
       <!-- 居家小恐龙（旅行中暂时离家：脚印 + 旅行中气泡） -->
       ${state.trip ? `
@@ -109,22 +153,12 @@ export function renderYard(el, state, actions, now = Date.now()) {
         ${bubbleSvg(146, 242, `旅行中，${fmtTime(state.trip.returnAt)} 左右回来`)}
       </g>` : `
       <g class="dino-spot" role="button" aria-label="小恐龙">
-        <ellipse cx="146" cy="338" rx="34" ry="7" fill="#000" opacity=".08"/>
-        <g class="dino" transform="translate(146,336)">
-          ${state.longGone ? sunglassSvg() : ''}
-          <path d="M-40 -6 Q-58 -18 -50 -36 Q-46 -20 -30 -14 Z" fill="var(--ill-dino-d)"/>
-          <path d="M-16 -32 l5 -9 5 9 z M-6 -36 l5 -9 5 9 z M4 -38 l5 -9 5 9 z" fill="var(--ill-dino-d)"/>
-          <ellipse cx="0" cy="-12" rx="26" ry="21" fill="var(--ill-dino)"/>
-          <ellipse cx="4" cy="-6" rx="14" ry="12" fill="var(--ill-dino-belly)"/>
-          <rect x="-17" y="6" width="11" height="11" rx="5" fill="var(--ill-dino-d)"/>
-          <rect x="5" y="6" width="11" height="11" rx="5" fill="var(--ill-dino-d)"/>
-          <circle cx="18" cy="-42" r="17" fill="var(--ill-dino)"/>
-          <circle cx="24" cy="-46" r="4.6" fill="#fff"/>
-          <circle cx="25" cy="-46" r="2.1" fill="var(--text)"/>
-          <ellipse cx="29" cy="-38" rx="3" ry="2" fill="var(--ill-blush)" opacity=".8"/>
-          <path d="M27 -36 q4 3 8 0" stroke="var(--text)" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="${dinoSpot.x}" cy="${dinoSpot.y + 2}" rx="34" ry="7" fill="#000" opacity=".08"/>
+        <g class="dino" transform="translate(${dinoSpot.x},${dinoSpot.y})">
+          ${state.longGone && !asleep ? sunglassSvg() : ''}
+          ${dinoSvg({ asleep })}
         </g>
-        ${bubbleSvg(146, 242, bubbleText(now))}
+        ${bubbleSvg(dinoSpot.x, dinoSpot.y - 94, bubbleText(now, dinoSpot.where))}
       </g>`}
     </svg>
   </div>`;
@@ -134,15 +168,99 @@ export function renderYard(el, state, actions, now = Date.now()) {
 
 /* ---------------- 子绘制 ---------------- */
 
-function cloverSvg(i, [x, y], slot, now) {
+/** 品种：每茬由 (saveId, 槽位, readyAt) 确定性决定，收一茬换一茬 */
+function cropOf(saveId, i, readyAt) {
+  return CROPS[hashSeed(`${saveId}|crop${i}|${readyAt}`) % CROPS.length];
+}
+
+function cropSvg(saveId, i, [x, y], slot, now) {
   const ready = slot && slot.readyAt <= now;
-  return `<g class="clover ${ready ? 'ready' : 'growing'}" data-i="${i}"
-      transform="translate(${x},${y})" role="button" aria-label="${ready ? '可收割的三叶草' : '生长中'}">
+  const kind = cropOf(saveId, i, slot.readyAt);
+  const stage = ready ? 'ripe' : (now >= slot.readyAt - 10 * 60_000 ? 'bloom' : 'sprout');
+  return `<g class="clover ${ready ? 'ready' : 'growing'}" data-i="${i}" data-kind="${kind.id}"
+      transform="translate(${x},${y})" role="button" aria-label="${ready ? `可收割的${kind.name}` : `${kind.name}生长中`}">
     <circle r="24" fill="transparent"/>
-    <g class="plant" transform="scale(${ready ? 1 : 0.55})">
-      <path d="M0 16 V2" stroke="var(--ill-clover-d)" stroke-width="3" stroke-linecap="round"/>
-      <path d="M0 0 C-9 -2 -12 -10 -8 -14 C-4 -17 -1 -13 0 -8 C1 -13 4 -17 8 -14 C12 -10 9 -2 0 0 Z" fill="var(--ill-clover)"/>
+    <g class="plant" transform="scale(${ready ? 1 : 0.55})">${cropArt(kind.id, stage)}</g>
+  </g>`;
+}
+
+/** 生长阶段：sprout 小苗 → bloom 开花（临熟 10 分钟）→ ripe 成熟 */
+function cropArt(kind, stage) {
+  const stem = '<path d="M0 16 V2" stroke="var(--ill-clover-d)" stroke-width="3" stroke-linecap="round"/>';
+  if (stage === 'sprout') {
+    return `${stem}<path d="M0 4 C-6 2 -8 -3 -5 -5 C-2 -6 0 -3 0 0 C1 -3 3 -6 6 -5 C8 -3 6 2 0 4 Z" fill="var(--ill-clover)"/>`;
+  }
+  switch (kind) {
+    case 'wheat': {
+      const grain = stage === 'ripe'
+        ? { fill: 'var(--ill-wheat)', stroke: 'var(--ill-wheat-d)' }
+        : { fill: 'var(--ill-clover)', stroke: 'var(--ill-clover-d)' };
+      const s = 1;
+      return `
+        <g stroke="var(--ill-clover-d)" stroke-width="2.4" stroke-linecap="round">
+          <path d="M-7 16 V0"/><path d="M0 16 V-4"/><path d="M7 16 V0"/>
+        </g>
+        <g fill="${grain.fill}">
+          <ellipse cx="-7" cy="-6" rx="3.8" ry="6"/><ellipse cx="0" cy="-11" rx="4.2" ry="6.5"/><ellipse cx="7" cy="-6" rx="3.8" ry="6"/>
+        </g>
+        <g stroke="${grain.stroke}" stroke-width="1.2" stroke-linecap="round" opacity=".8">
+          <path d="M-7 -12 v4 M-9 -10 l1 3 M-5 -10 l-1 3 M0 -17 v4 M-2 -15 l1 3 M2 -15 l-1 3 M7 -12 v4 M5 -10 l1 3 M9 -10 l-1 3"/>
+        </g>`;
+    }
+    case 'tomato': {
+      if (stage === 'bloom') {
+        return `${stem}<path d="M0 0 C-9 -2 -12 -10 -8 -14 C-4 -17 -1 -13 0 -8 C1 -13 4 -17 8 -14 C12 -10 9 -2 0 0 Z" fill="var(--ill-clover)"/>
+          <g fill="var(--ill-wheat)"><circle cx="-3" cy="-18" r="2.2"/><circle cx="3" cy="-18" r="2.2"/><circle cx="0" cy="-21" r="2.2"/><circle cx="0" cy="-15" r="1.8" fill="var(--ill-tomato)"/></g>`;
+      }
+      return `${stem}<path d="M0 0 C-9 -2 -12 -10 -8 -14 C-4 -17 -1 -13 0 -8 C1 -13 4 -17 8 -14 C12 -10 9 -2 0 0 Z" fill="var(--ill-clover)"/>
+        <g fill="var(--ill-tomato)"><circle cx="-6" cy="-2" r="5.5"/><circle cx="6" cy="3" r="5.5"/></g>
+        <g fill="var(--ill-clover-d)"><path d="M-6 -7 l2 -3 M-6 -7 l-2 -3 M6 -2 l2 -3 M6 -2 l-2 -3" stroke="var(--ill-clover-d)" stroke-width="1.4"/></g>`;
+    }
+    case 'carrot': {
+      if (stage === 'bloom') {
+        return `<g stroke="var(--ill-clover-d)" stroke-width="2.2" stroke-linecap="round">
+          <path d="M0 16 V0 M0 0 l-6 -8 M0 0 l6 -8"/>
+        </g>
+        <g fill="#fff"><circle cx="-7" cy="-10" r="2.4"/><circle cx="7" cy="-10" r="2.4"/><circle cx="0" cy="-14" r="2.6"/></g>`;
+      }
+      return `<path d="M-7 16 q7 -20 14 0 q-7 8 -14 0 Z" fill="var(--ill-carrot)"/>
+        <g stroke="var(--ill-clover-d)" stroke-width="2.2" stroke-linecap="round">
+          <path d="M0 0 l-7 -9 M0 0 l0 -11 M0 0 l7 -9"/>
+        </g>`;
+    }
+    default: { // clover
+      const leaf = '<path d="M0 0 C-9 -2 -12 -10 -8 -14 C-4 -17 -1 -13 0 -8 C1 -13 4 -17 8 -14 C12 -10 9 -2 0 0 Z" fill="var(--ill-clover)"/>';
+      if (stage === 'bloom') {
+        return `${stem}${leaf}<g fill="#fff"><circle cx="-4" cy="-18" r="2.2"/><circle cx="4" cy="-18" r="2.2"/><circle cx="0" cy="-21" r="2.4"/><circle cx="0" cy="-15" r="1.6" fill="var(--ill-wheat)"/></g>`;
+      }
+      return `${stem}${leaf}`;
+    }
+  }
+}
+
+/** 苹果树：成长进度渐次挂果，熟透后红果满树，摇一摇全收 */
+function treeSvg(state, now) {
+  const t = state.tree;
+  const ready = t && t.readyAt <= now;
+  const total = t ? treeTotal(state.saveId, t.readyAt) : 0;
+  const n = ready ? total : Math.round(clamp01(1 - (t.readyAt - now) / TREE_SPAN_MS) * total);
+  const APPLE_POS = [[-28, -58], [-12, -84], [10, -70], [26, -50], [-4, -42]];
+  const apples = APPLE_POS.slice(0, n)
+    .map(([ax, ay]) => `<circle cx="${ax}" cy="${ay}" r="5.5" fill="${ready ? 'var(--ill-apple)' : 'var(--ill-apple-green)'}"/>`)
+    .join('');
+  return `<g class="apple-tree ${ready ? 'ready' : ''}" role="button" aria-label="苹果树${ready ? `（${n} 个熟苹果，摇一摇收获）` : ''}">
+    <ellipse cy="2" rx="34" ry="7" fill="#000" opacity=".08"/>
+    <path d="M-7 2 L-4 -46 L4 -46 L7 2 Z" fill="var(--ill-trunk)"/>
+    <path d="M-4 -30 L-22 -46 M4 -30 L22 -44" stroke="var(--ill-trunk)" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <g fill="var(--ill-leaf)">
+      <ellipse cx="0" cy="-62" rx="34" ry="26"/>
+      <ellipse cx="-26" cy="-50" rx="22" ry="17"/>
+      <ellipse cx="26" cy="-48" rx="22" ry="17"/>
     </g>
+    <g fill="var(--ill-clover)" opacity=".4">
+      <ellipse cx="-12" cy="-68" rx="12" ry="8"/><ellipse cx="18" cy="-62" rx="10" ry="7"/>
+    </g>
+    ${apples}
   </g>`;
 }
 
@@ -163,46 +281,77 @@ function bubbleSvg(x, y, text) {
   </g>`;
 }
 
-function bubbleText(now) {
+function bubbleText(now, where) {
   const h = new Date(now).getHours();
-  if (h >= 6 && h < 11) return '刚浇过门前的三叶草';
-  if (h < 14) return '晒着太阳打瞌睡…';
-  if (h < 18) return '望着远处发呆';
-  if (h < 22) return '在数傍晚的星星';
+  if (h >= 6 && h < 11) return `在${where}伸了个大懒腰`;
+  if (h < 14) return `在${where}晒太阳打盹…`;
+  if (h < 18) return `在${where}望着远山发呆`;
+  if (h < 22) return `在${where}数傍晚的星星`;
   return 'Zzz…（睡着了）';
 }
 
 /* ---------------- 交互绑定 ---------------- */
 
 function bind(el, state, actions, now) {
-  // 收草
+  // 收粮：即时变回小苗 + 飞舞到状态栏“粮食”胶囊
   el.querySelectorAll('.clover').forEach((g) => {
     g.addEventListener('click', () => {
       const i = +g.dataset.i;
       const r = actions.harvest(i);
-      if (r) popRing(g);
+      if (!r) return;
+      popRing(g);
+      regrow(g);
+      flyGoods(g, 0, g.dataset.kind ?? 'clover', 1);
     });
   });
-  // 沙坑
+  // 沙坑：挖出化石碎片飞舞
   const pit = el.querySelector('.sandpit');
   pit?.addEventListener('click', () => {
     const r = actions.dig();
-    if (r?.ok) pit.classList.add('dug');
+    if (r?.ok) {
+      pit.classList.add('dug');
+      if (r.got > 0) flyGoods(pit, 1, 'fossil', r.got);
+    }
   });
-  // 邮箱（M1 占位）
+  // 苹果树：熟透时摇一摇，满树苹果飞进粮仓
+  const tree = el.querySelector('.apple-tree');
+  tree?.addEventListener('click', () => {
+    const r = actions.shake();
+    if (!r?.ok) return;
+    const spot = tree.closest('.tree-spot');
+    spot.classList.remove('tree-shake');
+    void spot.offsetWidth;
+    spot.classList.add('tree-shake');
+    flyGoods(spot, 0, 'apple', r.got);
+    setTimeout(() => renderYard(el, state, actions, now), 550);
+  });
+  // 邮箱
   el.querySelector('.mailbox')?.addEventListener('click', actions.touchMailbox);
   // 打包入口
   el.querySelector('.bag-prop')?.addEventListener('click', actions.openLuggage);
-  // 点小恐龙 → 旅行中跳转打包页查看归期；在家则换一句呢喃
+  // 点小恐龙 → 旅行中跳转打包页查看归期；在家则换一句呢喃（夜里是梦话）
   el.querySelector('.dino-spot')?.addEventListener('click', () => {
     if (state.trip) {
       actions.openLuggage();
       return;
     }
-    nagIdx = (nagIdx + 1 + Math.floor(Math.random() * 2)) % NAGS.length;
+    const pool = getEnv(now, state.saveId).phase === 'night' ? SLEEP_NAGS : NAGS;
+    nagIdx = (nagIdx + 1 + Math.floor(Math.random() * 2)) % pool.length;
     const t = el.querySelector('.bubble-text');
-    if (t) t.textContent = NAGS[nagIdx];
+    if (t) t.textContent = pool[nagIdx];
   });
+}
+
+/** 收割后立即在视觉上变回小苗（不必等整屏重渲染） */
+function regrow(g) {
+  g.classList.remove('ready');
+  g.classList.add('growing');
+  const plant = g.querySelector('.plant');
+  if (plant) {
+    plant.setAttribute('transform', 'scale(0.55)');
+    plant.innerHTML = cropArt(g.dataset.kind, 'sprout');
+  }
+  g.setAttribute('aria-label', '生长中');
 }
 
 /** 收获圈：操作反馈，600ms 自动消失 */
@@ -213,4 +362,29 @@ function popRing(g) {
   c.setAttribute('class', 'pop-ring');
   g.appendChild(c);
   c.addEventListener('animationend', () => c.remove());
+}
+
+/** 收获飞舞：从场景元素飞向状态栏胶囊（capIdx 0=粮食 1=化石），落袋时胶囊弹跳 */
+function flyGoods(fromEl, capIdx, kind, count = 1) {
+  const cap = document.querySelector(capIdx === 1 ? '#status-bar .cap-fossils' : '#status-bar .cap-purse');
+  if (!cap || !fromEl) return;
+  const from = fromEl.getBoundingClientRect();
+  const to = cap.getBoundingClientRect();
+  for (let k = 0; k < count; k++) {
+    const el = document.createElement('div');
+    el.className = 'fly-goods';
+    el.innerHTML = FLIERS[kind] ?? FLIERS.clover;
+    el.style.setProperty('--x0', `${from.left + from.width / 2 - 13 + (Math.random() * 16 - 8)}px`);
+    el.style.setProperty('--y0', `${from.top + from.height / 2 - 13 + (Math.random() * 16 - 8)}px`);
+    el.style.setProperty('--x1', `${to.left + to.width / 2 - 13}px`);
+    el.style.setProperty('--y1', `${to.top + to.height / 2 - 13}px`);
+    el.style.animationDelay = `${k * 70}ms`;
+    el.addEventListener('animationend', () => {
+      el.remove();
+      cap.classList.remove('bump');
+      void cap.offsetWidth; // 重启动画
+      cap.classList.add('bump');
+    });
+    document.body.appendChild(el);
+  }
 }

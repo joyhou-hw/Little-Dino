@@ -1,8 +1,19 @@
 /* ============================================================
    scenes.css —— 场景样式
-   动画白名单（ui-design §3）：邮箱红点脉冲 / 收获圈操作反馈。
+   动画白名单（ui-design §3）：
+     #1 邮箱红点脉冲  #2 收获圈操作反馈  #3 气泡入场
+     #4 收获物飞舞入仓（fly-goods）  #5 胶囊落袋弹跳（capsule-bump）
+     #6 摇树（tree-shake）
    其余一律静态；prefers-reduced-motion 下全部停用（见 main.css）。
    ============================================================ */
+
+/* ---------- 环境：时段 × 天气（覆盖 --ill-sky，no晴午用默认） ---------- */
+.env-morning { --ill-sky: #ffe4b8; }
+.env-evening { --ill-sky: #f2b98a; }
+.env-night { --ill-sky: var(--ill-night); }
+.weather-rain { --ill-sky: #93a7bd; }
+.weather-snow { --ill-sky: #d7e0ea; }
+.zzz { font-size: 12px; font-weight: 700; fill: var(--text-muted); font-family: inherit; }
 
 /* ---------- 庭院 ---------- */
 .yard-wrap { width: 100%; max-width: 520px; margin: 0 auto; }
@@ -14,6 +25,38 @@
 .clover.ready:hover .plant { transform: scale(1.12); }
 @media (hover: none) {
   .clover.ready:active .plant { transform: scale(0.9); }
+}
+
+/* ---------- 收获飞舞（白名单#4/#5）：场景 → 状态栏胶囊 ---------- */
+.fly-goods {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  z-index: 90;
+  animation: fly-goods 0.62s cubic-bezier(0.3, 0.1, 0.4, 1) forwards;
+}
+.fly-goods svg { display: block; width: 100%; height: 100%; }
+@keyframes fly-goods {
+  from { transform: translate(var(--x0), var(--y0)) scale(1) rotate(0deg); opacity: 1; }
+  70% { opacity: 1; }
+  to { transform: translate(var(--x1), var(--y1)) scale(0.3) rotate(160deg); opacity: 0; }
+}
+.capsule.bump { animation: capsule-bump 0.32s ease-out; }
+@keyframes capsule-bump {
+  40% { transform: scale(1.22); }
+}
+
+/* ---------- 摇树（白名单#6） ---------- */
+.tree-spot { cursor: pointer; }
+.tree-spot.tree-shake .apple-tree { animation: tree-shake 0.55s ease-in-out; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes tree-shake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(2.2deg); }
+  55% { transform: rotate(-2deg); }
+  80% { transform: rotate(1.2deg); }
 }
 
 /* 收获圈：收割瞬时的操作反馈 */
