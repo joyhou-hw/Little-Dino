@@ -767,7 +767,7 @@
 .gem-uses { display: flex; flex-wrap: wrap; gap: var(--gap-1); }
 .use-btn {
   padding: var(--gap-1) var(--gap-2);
-  border: 1px solid var(--brand);
+  border: 2px solid var(--brand);
   border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--brand);
@@ -781,7 +781,7 @@
 .gem-buy {
   flex-shrink: 0;
   padding: var(--gap-1) var(--gap-2);
-  border: 1px solid var(--brand);
+  border: 2px solid var(--brand);
   border-radius: var(--r-pill);
   background: var(--brand);
   color: #fff;
