@@ -12,7 +12,7 @@
       {
         "id": "cloud-gate",
         "name": "云阶天门",
-        "souvenirs": ["cloud-sand"],
+        "souvenirs": [],
         "events": [
           "天门在云海里若隐若现，小恐龙一级一级数着台阶往上爬。",
           "守门的仙鹤点了点头，算是打过招呼。"
@@ -22,7 +22,7 @@
       {
         "id": "lingzhi-field",
         "name": "灵芝草原",
-        "souvenirs": ["lingzhi-bud", "dawn-feather"],
+        "souvenirs": ["lingzhi-bud", "dawn-feather", "cloud-sand"],
         "events": [
           "六角的灵芝伞盖层层叠叠，露水顺着伞沿滚成珍珠。",
           "云絮低低地拂过草尖，小恐龙伸手就能摸到云。"

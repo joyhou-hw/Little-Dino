@@ -11,7 +11,7 @@
       {
         "id": "foot",
         "name": "山脚村集",
-        "souvenirs": ["peach-talisman"],
+        "souvenirs": [],
         "events": ["村口老人给小恐龙的包袱里塞了一枚桃木符。", "集市的糖画艺人给小恐龙捏了一只小小的糖凤凰。"],
         "poses": ["wave"],
         "postcardBg": "sh-foot"
@@ -20,7 +20,7 @@
         "id": "qingqiu",
         "name": "青丘桃林",
         "weight": 2,
-        "souvenirs": ["peach-brew"],
+        "souvenirs": ["peach-brew", "peach-talisman"],
         "events": ["桃花落了小恐龙一头一肩，九尾狐在枝头笑出了声。", "溪水从花瓣间流过，香得小恐龙打了个喷嚏。"],
         "poses": ["look", "wave", "soak"],
         "postcardBg": "sh-qingqiu",

@@ -11,7 +11,7 @@
       {
         "id": "port",
         "name": "出发港",
-        "souvenirs": ["lighthouse-stamp"],
+        "souvenirs": [],
         "events": ["汽笛长鸣，灯塔在暮色里一明一灭。", "水手们把缆绳抛上甲板，顺路捎小恐龙一程。"],
         "poses": ["wave"],
         "postcardBg": "geo-port"
@@ -52,7 +52,7 @@
       {
         "id": "island",
         "name": "环礁小岛",
-        "souvenirs": ["coral-sand"],
+        "souvenirs": ["coral-sand", "lighthouse-stamp"],
         "events": ["潮水送来一只寄居蟹，横着走了个来回。", "夕阳把环礁内的浅海烧成一片碎金。"],
         "poses": ["look", "wave", "soak"],
         "postcardBg": "geo-island"

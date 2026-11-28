@@ -11,7 +11,7 @@
       {
         "id": "launch",
         "name": "观星台",
-        "souvenirs": ["star-ticket"],
+        "souvenirs": [],
         "events": ["火箭点火的轰鸣震得云朵四散，小恐龙抓紧了安全带。", "出发前的最后一顿便当，小恐龙留了一半『在路上吃』。"],
         "poses": ["wave"],
         "postcardBg": "sp-launch"
@@ -19,7 +19,7 @@
       {
         "id": "moon",
         "name": "月面静海",
-        "souvenirs": ["moon-dust"],
+        "souvenirs": ["moon-dust", "star-ticket"],
         "events": ["在低重力下轻轻一跳，小恐龙飞过了三座环形山。", "脚印一深一浅地排成一列，通向静海深处。"],
         "poses": ["astro", "wave", "sleep"],
         "postcardBg": "sp-moon"

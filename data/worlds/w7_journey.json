@@ -12,7 +12,7 @@
       {
         "id": "changan",
         "name": "长安城门",
-        "souvenirs": ["travel-warrant"],
+        "souvenirs": [],
         "events": ["城门吏在文牒上盖了个火漆印，叮嘱路上小心。", "长街尽头的晨钟响了，小恐龙背起小包袱出了城。"],
         "poses": ["wave"],
         "postcardBg": "xw-changan"
@@ -20,7 +20,7 @@
       {
         "id": "liangshan",
         "name": "两界山",
-        "souvenirs": ["peak-token"],
+        "souvenirs": ["peak-token", "travel-warrant"],
         "events": ["半山腰的巨石压着一句旧偈语，苔痕斑斑。", "山风穿峡而过，呜呜地像谁在吹埙。"],
         "poses": ["look", "wave", "tardi"],
         "postcardBg": "xw-liangshan"

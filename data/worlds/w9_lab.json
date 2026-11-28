@@ -11,7 +11,7 @@
       {
         "id": "lobby",
         "name": "研究所大厅",
-        "souvenirs": ["visit-badge"],
+        "souvenirs": [],
         "events": ["访客机的灯一闪一闪，像在打招呼。", "走廊尽头的白板上画满了公式，还有一只小恐龙涂鸦。"],
         "poses": ["wave"],
         "postcardBg": "lb-lobby"
@@ -67,7 +67,7 @@
       {
         "id": "observ",
         "name": "观测穹顶",
-        "souvenirs": ["star-photo"],
+        "souvenirs": ["star-photo", "visit-badge"],
         "events": ["穹顶缓缓开启，望远镜对准了今晚最亮的那颗星。", "星图底片上的银盐颗粒闪着微光。", "研究员指着望远镜说：『那束光出发时，恐龙都还在。』", "夜风灌进穹顶，把观测记录吹得哗哗响。"],
         "poses": ["look", "sleep", "wave"],
         "postcardBg": "lb-observ",

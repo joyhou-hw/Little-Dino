@@ -11,7 +11,7 @@
       {
         "id": "gate",
         "name": "时空之门",
-        "souvenirs": ["hourglass-sand"],
+        "souvenirs": [],
         "events": ["门轴吱呀作响，长卷在身后缓缓展开。", "小恐龙向守门的石兽鞠了个躬。"],
         "poses": ["wave"],
         "postcardBg": "hg-gate"
@@ -89,7 +89,7 @@
       {
         "id": "ming",
         "name": "明宝船坞",
-        "souvenirs": ["ship-blueprint"],
+        "souvenirs": ["ship-blueprint", "hourglass-sand"],
         "events": ["巨大的宝船骨架像一座小山，小恐龙在水手中间钻来钻去。", "老船师把一枚小小的船钉塞给小恐龙：『带它去看看海。』"],
         "poses": ["look", "wave", "tardi"],
         "postcardBg": "hg-ming"
