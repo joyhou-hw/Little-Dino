@@ -150,7 +150,34 @@
   flex-direction: column;
   gap: var(--gap-3);
 }
-.page-title { margin: 0; font-size: var(--fs-l); font-weight: 700; color: var(--text); }
+.page-title {
+  position: relative;
+  margin: 0 auto;
+  padding: 7px var(--gap-4);
+  font-size: var(--fs-l);
+  font-weight: 700;
+  color: #fff8ec;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #c99a62 0%, #b9824a 55%, #ad7440 100%);
+  border: 2px solid #8a5a2e;
+  border-radius: var(--r-m);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -3px 0 rgba(0, 0, 0, 0.14), 0 4px 0 #8a5a2e;
+}
+/* 木牌两颗小钉子 */
+.page-title::before,
+.page-title::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f4e3c2;
+  box-shadow: inset 0 -1.5px 0 rgba(0, 0, 0, 0.3);
+}
+.page-title::before { left: 12px; }
+.page-title::after { right: 12px; }
 .sec-title {
   margin: 0 0 var(--gap-2);
   display: flex;
@@ -340,20 +367,33 @@
 .detail-export:active { background: var(--brand-weak); }
 
 /* ---------- 收集图鉴 ---------- */
-.tab-row { display: flex; gap: var(--gap-2); }
+/* 分段页签：一块木质托盘上滑动的“棋子” */
+.tab-row {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #e5d6b4;
+  border: 2px solid #c4ab74;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 2px 3px rgba(120, 90, 40, 0.18);
+}
 .tab-btn {
   flex: 1;
   padding: var(--gap-2) 0;
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text-muted);
+  background: transparent;
+  color: #8a7546;
   font: inherit;
   font-size: var(--fs-m);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
-.tab-btn.active { border-color: var(--brand); color: var(--brand); background: var(--brand-weak); }
+.tab-btn.active {
+  background: #fffdf4;
+  color: var(--brand);
+  box-shadow: 0 2px 0 rgba(120, 90, 40, 0.22);
+}
 
 .coll-world { display: flex; flex-direction: column; gap: var(--gap-2); }
 .souvenir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--gap-2); }
@@ -425,16 +465,48 @@
   font-variant-numeric: tabular-nums;
 }
 .shop-sec { display: flex; flex-direction: column; gap: var(--gap-2); }
-.goods-row, .ticket-row {
+/* 票券式商品卡：暖白卡纸 + 厚度感 + 右侧虚线裁切线（撕票处） */
+.goods-row {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--gap-2);
   padding: var(--gap-3);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  padding-right: calc(var(--gap-3) + 10px);
+  background: #fffdf3;
+  border: 2px solid #dcc794;
   border-radius: var(--r-m);
+  box-shadow: 0 3px 0 rgba(150, 110, 50, 0.22);
 }
-.ticket-row { border-style: dashed; border-color: var(--brand); background: var(--brand-weak); }
+.goods-row::after {
+  content: '';
+  position: absolute;
+  top: var(--gap-2);
+  bottom: var(--gap-2);
+  right: var(--gap-2);
+  border-right: 2px dashed #cdb87f;
+}
+/* 世界票券：牛皮纸质感的“船票” */
+.ticket-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-2);
+  padding: var(--gap-3);
+  padding-right: calc(var(--gap-3) + 10px);
+  background: #f7ecd2;
+  border: 2px dashed #c9a25e;
+  border-radius: var(--r-m);
+  box-shadow: 0 3px 0 rgba(150, 110, 50, 0.18);
+}
+.ticket-row::after {
+  content: '';
+  position: absolute;
+  top: var(--gap-2);
+  bottom: var(--gap-2);
+  right: var(--gap-2);
+  border-right: 2px dashed #c9a25e;
+}
 .goods-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--gap-1); }
 .goods-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-2); }
 .goods-name { font-size: var(--fs-m); font-weight: 700; color: var(--text); }
@@ -809,3 +881,210 @@
   cursor: pointer;
 }
 .welcome-btn:active { transform: translateY(1px); }
+
+/* ============================================================
+   游戏化皮肤（M8 视觉统一）：图鉴 / 商店 / 学堂
+   每页一个“场景底色”，组件统一为木牌、票券、贴纸、作业纸。
+   ============================================================ */
+
+/* ---------- 图鉴：牛皮纸剪贴簿 ---------- */
+.collection-page {
+  position: relative;
+  padding: var(--gap-2) var(--gap-2) var(--gap-4);
+  background:
+    radial-gradient(circle at 82% 6%, rgba(201, 162, 94, 0.12) 0 46px, transparent 47px),
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(160, 130, 80, 0.05) 22px 23px),
+    #f8f0da;
+  border: 2px solid #dcc794;
+  border-radius: var(--r-l);
+  box-shadow: 0 4px 0 rgba(150, 110, 50, 0.18);
+}
+/* 剪贴簿胶带贴角 */
+.collection-page::before,
+.collection-page::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  width: 64px;
+  height: 20px;
+  background: rgba(240, 226, 190, 0.82);
+  border-left: 1px dashed rgba(170, 145, 95, 0.5);
+  border-right: 1px dashed rgba(170, 145, 95, 0.5);
+  border-radius: 2px;
+}
+.collection-page::before { left: -18px; transform: rotate(-40deg); }
+.collection-page::after { right: -18px; transform: rotate(40deg); }
+
+/* 特产格：获得后是“贴纸”（白衬底 + 手贴微旋转） */
+.souvenir-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: var(--gap-2) var(--gap-1);
+  background: #fffdf3;
+  border: 2px solid #e2d3a8;
+  border-radius: var(--r-s);
+  box-shadow: 0 2px 0 rgba(150, 110, 50, 0.16);
+}
+.souvenir-cell.got { background: #fffef8; border-color: #d8c188; }
+.souvenir-cell.got:nth-child(odd) { transform: rotate(-1.6deg); }
+.souvenir-cell.got:nth-child(even) { transform: rotate(1.4deg); }
+.souvenir-cell:not(.got) { background: #efe7cf; border-style: dashed; box-shadow: none; }
+
+/* 印章格：盖印后衬一张米黄信笺 */
+.stamp-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--gap-3) var(--gap-2);
+  background: #fdf6e3;
+  border: 2px solid #e2d3a8;
+  border-radius: var(--r-s);
+  box-shadow: 0 3px 0 rgba(150, 110, 50, 0.16);
+}
+.stamp-cell:not(.lit) { background: #f0e9d2; border-style: dashed; box-shadow: none; }
+.stamp-cell.lit { border-color: #d8b98a; }
+
+/* 知识卡：书页风已自带纸色，加白衬底 */
+.knowledge-cell.got {
+  background: #fffdf3;
+  border: 2px solid #e2d3a8;
+  border-radius: var(--r-s);
+  box-shadow: 0 2px 0 rgba(150, 110, 50, 0.16);
+}
+
+/* ---------- 商店：森林小集市 ---------- */
+.shop-page {
+  position: relative;
+  padding: var(--gap-2) var(--gap-2) var(--gap-4);
+  padding-top: calc(var(--gap-2) + 12px);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(214, 166, 96, 0.14) 0 42px, transparent 43px),
+    #fbf3e0;
+  border: 2px solid #e3cfa0;
+  border-radius: var(--r-l);
+  box-shadow: 0 4px 0 rgba(150, 110, 50, 0.18);
+}
+/* 顶部条纹遮阳篷 */
+.shop-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #e8a177 0 14px, #f6cfa0 14px 28px);
+  border-radius: calc(var(--r-l) - 2px) calc(var(--r-l) - 2px) 0 0;
+}
+.shop-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+  margin: 0;
+  padding: var(--gap-2) var(--gap-3);
+  background: #fffdf3;
+  border: 2px solid #dcc794;
+  border-radius: var(--r-pill);
+  box-shadow: 0 3px 0 rgba(150, 110, 50, 0.18);
+  font-size: var(--fs-s);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.shop-sec > .sec-title { margin-bottom: 0; }
+
+/* ---------- 学堂：小教室 ---------- */
+.school-page {
+  position: relative;
+  padding: var(--gap-2) var(--gap-2) var(--gap-4);
+  background:
+    radial-gradient(circle at 88% 4%, rgba(120, 160, 110, 0.12) 0 44px, transparent 45px),
+    #f4f8ec;
+  border: 2px solid #cddbb4;
+  border-radius: var(--r-l);
+  box-shadow: 0 4px 0 rgba(110, 140, 90, 0.2);
+}
+/* 答题卡：作业本横线纸 */
+.quiz-card {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(120, 150, 200, 0.12) 27px 28px),
+    #fffdf6;
+  border: 2px solid #e0d8b4;
+  border-radius: var(--r-m);
+  box-shadow: 0 3px 0 rgba(150, 130, 70, 0.18);
+}
+.quiz-card.quiz-bonus {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(200, 150, 60, 0.14) 27px 28px),
+    #fdf6e0;
+  border-color: #dcb95e;
+}
+/* 年级选择：彩色粉笔贴纸 */
+.grade-row { gap: 6px; }
+.grade-btn {
+  background: #fffdf3;
+  border: 2px solid #dcd2a0;
+  border-radius: var(--r-pill);
+  box-shadow: 0 3px 0 rgba(150, 130, 70, 0.16);
+}
+.grade-btn.active {
+  border-color: var(--brand);
+  background: var(--brand-weak);
+  box-shadow: 0 3px 0 rgba(64, 45, 168, 0.28);
+}
+/* 宝石工坊：丝绒宝盒卡 */
+.gem-row {
+  background: linear-gradient(180deg, #fdf9ea 0%, #f6eed4 100%);
+  border: 2px solid #d9c487;
+  border-radius: var(--r-m);
+  box-shadow: 0 3px 0 rgba(150, 110, 50, 0.2);
+}
+/* 错题本：便签纸 */
+.wrong-row {
+  background: #fffdf3;
+  border: 2px solid #e3d5a4;
+  border-left: 6px solid #e8b74a;
+  border-radius: var(--r-s);
+  box-shadow: 0 2px 0 rgba(150, 120, 60, 0.14);
+}
+
+/* ---------- 统一立体按钮（覆盖默认扁平面按钮） ---------- */
+/* 主行动按钮：品牌色底压同系深色（按键厚度） */
+.goods-btn,
+.gem-buy,
+.quiz-start,
+.quiz-next,
+.welcome-btn,
+.depart-btn {
+  box-shadow: 0 3px 0 rgba(64, 45, 168, 0.45);
+}
+.goods-btn:not(:disabled):active,
+.gem-buy:not(:disabled):active,
+.quiz-start:active,
+.quiz-next:active,
+.welcome-btn:active,
+.depart-btn:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(64, 45, 168, 0.45);
+  opacity: 1;
+}
+.goods-btn:disabled,
+.gem-buy:disabled { box-shadow: none; }
+/* 次级按钮：纸面白底压暖色浅影 */
+.opt-btn,
+.use-btn {
+  box-shadow: 0 3px 0 rgba(150, 120, 60, 0.14);
+}
+.opt-btn:not(:disabled):active,
+.use-btn:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(150, 120, 60, 0.14);
+  background: #fffdf3;
+  border-color: var(--brand);
+}
+.opt-btn:disabled,
+.use-btn:disabled { box-shadow: none; }
