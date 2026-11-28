@@ -37,7 +37,7 @@ export function renderHome(el, state, actions, now = Date.now(), ctx) {
   const awaySay = away ? `旅行中，${fmtTime(state.trip.returnAt)} 左右回来` : say[1];
   el.innerHTML = `
   <div class="home-wrap">
-    <svg class="home-room ${envClass(env)}" viewBox="0 0 375 460" role="img" aria-label="屋内">
+    <svg class="home-room ${envClass(env)}" viewBox="0 0 375 460" preserveAspectRatio="xMidYMax meet" role="img" aria-label="屋内">
       <rect width="375" height="460" fill="var(--ill-wall)"/>
       <rect y="380" width="375" height="80" fill="var(--ill-floor)"/>
       <g stroke="var(--ill-floor-d)" stroke-width="2" opacity=".5">

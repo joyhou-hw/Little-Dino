@@ -211,6 +211,7 @@ body {
   padding: var(--gap-4);
 }
 .ph-card {
+  margin: auto; /* .page 已改为顶对齐，占位卡用 auto 边距保持居中 */
   display: flex;
   flex-direction: column;
   align-items: center;

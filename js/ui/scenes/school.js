@@ -35,9 +35,9 @@ export function renderSchool(el, state, actions, now, ctx) {
   el.innerHTML = `
     <div class="page school-page">
       <h2 class="page-title">恐龙学堂</h2>
-      <p class="shop-sub">答题赢智慧星 ⭐，攒够了换时间宝石</p>
+      <p class="shop-sub">答题赢智慧星 ⭐，攒够换时间宝石 · 答对 12 题升 1 级</p>
       <div class="school-stats">
-        <span class="stat-chip">学堂 Lv.${schoolLevel(q)}</span>
+        <span class="stat-chip" title="累计答对题数每 12 题升 1 级">学堂 Lv.${schoolLevel(q)}</span>
         <span class="stat-chip chip-star">⭐ ${q.stars}</span>
         <span class="stat-chip">今日 ${q.starsToday}/${DAILY_STAR_CAP} ⭐</span>
         <span class="stat-chip">连对 ${q.streak}</span>

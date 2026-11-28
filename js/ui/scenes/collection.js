@@ -77,7 +77,7 @@ function souvenirCell(meta, count, i) {
         stroke-width="2.4" fill="none" stroke-linecap="round"/>
       ${got ? `<circle cx="24" cy="31" r="6.5" fill="rgba(255,255,255,.55)"/>` : ''}
     </svg>
-    <span class="souv-name">${got ? meta.name : '？？？'}</span>
+    <span class="souv-name">${got ? meta.name : '收集中'}</span>
     ${count > 1 ? `<span class="souv-count">×${count}</span>` : ''}
   </div>`;
 }
@@ -158,7 +158,7 @@ function knowledgeCell(kn, got) {
   return `
   <div class="knowledge-cell ${got ? 'got' : ''}">
     ${knowledgeCardShape(got)}
-    <span class="kn-title">${got ? kn.title : '？？？'}</span>
+    <span class="kn-title">${got ? kn.title : '收集中'}</span>
     ${got ? `<span class="kn-text">${kn.text}</span>` : '<span class="kn-text">拍照后解锁</span>'}
   </div>`;
 }

@@ -16,7 +16,14 @@
 .zzz { font-size: 12px; font-weight: 700; fill: var(--text-muted); font-family: inherit; }
 
 /* ---------- 庭院 ---------- */
-.yard-wrap { width: 100%; max-width: 520px; margin: 0 auto; }
+.yard-wrap {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100%;
+  /* 场景比屏幕矮时：天空→地面渐变无缝延展（ taller screens） */
+  background: linear-gradient(180deg, var(--ill-sky), var(--ill-ground));
+}
 .yard { display: block; width: 100%; height: auto; }
 
 .clover { cursor: pointer; }
@@ -114,7 +121,14 @@
   margin: 0 auto;
   min-height: 100%;
 }
-.home-room { display: block; width: 100%; height: auto; flex: 1; }
+.home-room {
+  display: block;
+  width: 100%;
+  height: auto;
+  flex: 1;
+  /* 拉伸留白用墙面→地板渐变掩盖（svg 内容贴底） */
+  background: linear-gradient(180deg, var(--ill-wall), var(--ill-floor) 96%);
+}
 .tray-bar {
   display: flex;
   align-items: center;
@@ -148,6 +162,8 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  align-items: stretch;          /* 覆盖 main.css 占位页残留的 center：子块拉满可用宽 */
+  justify-content: flex-start;   /* 顶对齐（覆盖占位页的垂直居中） */
   gap: var(--gap-3);
 }
 .page-title {
@@ -956,6 +972,14 @@
   box-shadow: 0 2px 0 rgba(150, 110, 50, 0.16);
 }
 
+.souvenir-cell:not(.got) .souv-name,
+.knowledge-cell:not(.got) .kn-title {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
 /* ---------- 商店：森林小集市 ---------- */
 .shop-page {
   position: relative;
@@ -998,6 +1022,12 @@
 .shop-sec > .sec-title { margin-bottom: 0; }
 
 /* ---------- 学堂：小教室 ---------- */
+/* 大一号的字（小学生友好） */
+.shop-page,
+.school-page {
+  --fs-s: 13px;
+  --fs-m: 15px;
+}
 .school-page {
   position: relative;
   padding: var(--gap-2) var(--gap-2) var(--gap-4);
