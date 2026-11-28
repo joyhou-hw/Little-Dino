@@ -9,6 +9,7 @@ import { mulberry32 } from './core/rng.js';
 import { load, save } from './save/store.js';
 import { ensureDaily, answer, reviewAnswer, setGrade, buyGem, accelerateTrip, tradeFossils, makeWish } from './core/quiz.js';
 import { currentRouteId, startRouter, navigate, ROUTES } from './ui/scene.js';
+import { showWelcome } from './ui/welcome.js';
 import { renderStatusBar, renderNavBar, bindNavBar, toast } from './ui/widgets.js';
 
 const sceneEl = document.getElementById('scene');
@@ -266,6 +267,7 @@ function onWake() {
 onWake(); // 首屏结算（离线补算 + 可能的归家）
 startRouter(renderRoute);
 bindNavBar(navEl, navigate);
+showWelcome(state, ctx); // 进入欢迎：随机一条近况
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') onWake();

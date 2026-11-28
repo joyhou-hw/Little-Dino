@@ -64,6 +64,10 @@ const BANK = {
   wish: (t) => {
     [660, 880, 1100, 1320].forEach((f, i) => tone(t + i * 0.06, f, f, 0.18, { type: 'triangle', vol: 0.08 }));
   },
+  hello: (t) => {
+    tone(t, 523, 523, 0.1, { type: 'triangle', vol: 0.1 });
+    tone(t + 0.09, 784, 784, 0.16, { type: 'triangle', vol: 0.1 });
+  },
 };
 
 /** 播放一枚音效：sfx('pick')。未知名 / 环境不支持均静默。 */

@@ -4,7 +4,7 @@
  * - fetch：同源 GET 一律 cache-first；未命中走网络并回填；导航请求离线时回退 index.html
  * 部署在 GitHub Pages 子路径（/Little-Dino/），所有路径均为相对 sw.js 解析。
  */
-const CACHE = 'travel-dino-v5';
+const CACHE = 'travel-dino-v6';
 
 const ASSETS = [
   './',
@@ -24,6 +24,7 @@ const ASSETS = [
   './js/ui/composer.js',
   './js/ui/bubble.js',
   './js/ui/sfx.js',
+  './js/ui/welcome.js',
   './js/ui/scene.js',
   './js/ui/widgets.js',
   './js/ui/dino.js',
