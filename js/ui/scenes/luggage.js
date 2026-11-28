@@ -6,6 +6,7 @@
 import { worldProbabilities } from '../../core/world.js';
 import { souvenirChance } from '../../core/trip.js';
 import { fmtTime } from '../widgets.js';
+import { sfx } from '../sfx.js';
 
 const SLOTS = [
   { key: 'bento', label: '便当' },
@@ -81,6 +82,12 @@ export function renderLuggage(el, state, actions, now, ctx) {
   </div>`;
 
   el.querySelectorAll('.slot-row').forEach((b) =>
-    b.addEventListener('click', () => actions.cycleSlot(b.dataset.slot)));
-  el.querySelector('.depart-btn')?.addEventListener('click', () => actions.depart());
+    b.addEventListener('click', () => {
+      sfx('pack');
+      actions.cycleSlot(b.dataset.slot);
+    }));
+  el.querySelector('.depart-btn')?.addEventListener('click', () => {
+    sfx('depart');
+    actions.depart();
+  });
 }

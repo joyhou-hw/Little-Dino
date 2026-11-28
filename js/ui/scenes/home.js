@@ -6,6 +6,7 @@
 import { fmtTime } from '../widgets.js';
 import { getEnv, envClass, windowViewSvg } from '../env.js';
 import { dinoSvg } from '../dino.js';
+import { bubbleSvg } from '../bubble.js';
 const HOURS_SAY = [
   [22, '呼呼大睡 Zzz…'], [7, '正在吃早饭，腮帮鼓鼓'], [11, '捧着书打起了盹'],
   [14, '在削一把小木剑，木屑纷飞'], [18, '趴在窗边看远处的山'],
@@ -61,14 +62,14 @@ export function renderHome(el, state, actions, now = Date.now(), ctx) {
           <ellipse cx="180" cy="372" rx="4" ry="2.5"/><ellipse cx="170" cy="362" rx="4" ry="2.5"/>
           <ellipse cx="176" cy="350" rx="4" ry="2.5"/>
         </g>
-        ${homeBubble(awaySay)}
+        ${bubbleSvg(210, 272, awaySay)}
       </g>` : `
       <g class="dino-spot" role="button" aria-label="小恐龙">
         <ellipse cx="210" cy="372" rx="32" ry="6" fill="#000" opacity=".08"/>
         <g class="dino" transform="translate(210,370)">
           ${dinoSvg({ asleep })}
         </g>
-        ${homeBubble(say[1])}
+        ${bubbleSvg(210, 272, say[1])}
       </g>`}
     </svg>
     <div class="tray-bar">
@@ -85,14 +86,4 @@ export function renderHome(el, state, actions, now = Date.now(), ctx) {
     const t = el.querySelector('.bubble-text');
     if (t) t.textContent = NAGS[nagIdx];
   });
-}
-
-/** 恐龙头顶气泡（宽度随文案伸缩，居中于 x=210 / y=272） */
-function homeBubble(text) {
-  const w = Math.max(104, text.length * 13 + 22);
-  return `<g class="bubble" transform="translate(210, 272)">
-    <rect x="${-w / 2}" y="-40" width="${w}" height="32" rx="14" fill="var(--surface)" stroke="var(--border)"/>
-    <path d="M-6 -8 L0 2 L6 -8 Z" fill="var(--surface)"/>
-    <text y="-19" text-anchor="middle" class="bubble-text">${text}</text>
-  </g>`;
 }

@@ -9,6 +9,8 @@ import { hashSeed } from '../../core/rng.js';
 import { dayKey, TREE_SPAN_MS, treeTotal } from '../../core/engine.js';
 import { getEnv, envClass, yardSkySvg } from '../env.js';
 import { dinoSvg } from '../dino.js';
+import { bubbleSvg } from '../bubble.js';
+import { sfx } from '../sfx.js';
 
 /** 20 株粮食的固定坐标（避开小径/小屋/沙坑/邮箱/苹果树） */
 const CLOVER_SPOTS = [
@@ -272,15 +274,6 @@ function sunglassSvg() {
   </g>`;
 }
 
-function bubbleSvg(x, y, text) {
-  const w = Math.max(86, text.length * 13 + 22);
-  return `<g class="bubble" transform="translate(${x}, ${y})">
-    <rect x="${-w / 2}" y="-40" width="${w}" height="32" rx="14" fill="var(--surface)" stroke="var(--border)"/>
-    <path d="M-6 -8 L0 2 L6 -8 Z" fill="var(--surface)"/>
-    <text y="-19" text-anchor="middle" class="bubble-text">${text}</text>
-  </g>`;
-}
-
 function bubbleText(now, where) {
   const h = new Date(now).getHours();
   if (h >= 6 && h < 11) return `在${where}伸了个大懒腰`;
@@ -299,6 +292,7 @@ function bind(el, state, actions, now) {
       const i = +g.dataset.i;
       const r = actions.harvest(i);
       if (!r) return;
+      sfx('pick');
       popRing(g);
       regrow(g);
       flyGoods(g, 0, g.dataset.kind ?? 'clover', 1);
@@ -309,6 +303,7 @@ function bind(el, state, actions, now) {
   pit?.addEventListener('click', () => {
     const r = actions.dig();
     if (r?.ok) {
+      sfx('dig');
       pit.classList.add('dug');
       if (r.got > 0) flyGoods(pit, 1, 'fossil', r.got);
     }
@@ -318,6 +313,7 @@ function bind(el, state, actions, now) {
   tree?.addEventListener('click', () => {
     const r = actions.shake();
     if (!r?.ok) return;
+    sfx('shake');
     const spot = tree.closest('.tree-spot');
     spot.classList.remove('tree-shake');
     void spot.offsetWidth;

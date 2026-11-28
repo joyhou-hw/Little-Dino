@@ -9,6 +9,7 @@ import {
   schoolLevel, reviewables, weeklyReport,
 } from '../../core/quiz.js';
 import { toast } from '../widgets.js';
+import { sfx } from '../sfx.js';
 
 const GRADE_LABELS = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级'];
 const WEEKDAYS = '日一二三四五六';
@@ -162,6 +163,7 @@ export function renderSchool(el, state, actions, now, ctx) {
     const onPick = (bodyEl, picked, btn, question) => {
       const res = actions.quizAnswer(setIdx, picked);
       if (!res.ok) return;
+      sfx(res.correct ? 'right' : 'wrong');
       bodyEl.querySelectorAll('.opt-btn').forEach((b) => {
         b.disabled = true;
         if (Number(b.dataset.i) === res.correctIdx) b.classList.add('good');
@@ -240,6 +242,7 @@ export function renderSchool(el, state, actions, now, ctx) {
           ev.stopPropagation();
           const res = actions.quizReview(idx, Number(btn.dataset.i));
           if (!res.ok) return;
+          sfx(res.correct ? 'right' : 'wrong');
           bd.querySelectorAll('.opt-btn').forEach((b) => {
             b.disabled = true;
             if (Number(b.dataset.i) === res.correctIdx) b.classList.add('good');
@@ -297,6 +300,7 @@ export function renderSchool(el, state, actions, now, ctx) {
     body.querySelectorAll('.gem-buy').forEach((b) => b.addEventListener('click', () => {
       const r = actions.quizBuyGem(b.dataset.buy);
       if (!r.ok) { toast('智慧星不够，先去答今天的题包吧'); return; }
+      sfx('coin');
       toast(`兑换成功：${GEMS[b.dataset.buy].name} × 1`);
       reGems();
     }));
@@ -311,16 +315,19 @@ export function renderSchool(el, state, actions, now, ctx) {
           return;
         }
         const hrs = Math.round((r.savedMs / HOUR) * 10) / 10;
+        sfx('coin');
         toast(`时间宝石生效！旅行快了 ${hrs} 小时`);
         reGems();
       } else if (use === 'fossil') {
         const r = actions.quizFossils();
         if (!r.ok) { toast('时之沙不够'); return; }
+        sfx('coin');
         toast(`换到 ${SAND_FOSSILS} 枚化石碎片！`);
         reGems();
       } else {
         const r = actions.quizWish();
         if (!r.ok) { toast(r.reason === 'wished' ? '已经在许愿中啦' : '时之核不够'); return; }
+        sfx('wish');
         toast('许愿成功：下次旅行一定带回没集到的明信片');
         actions.refresh();
       }

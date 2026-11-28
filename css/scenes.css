@@ -90,9 +90,18 @@
 .mailbox, .bag-prop, .dino-spot { cursor: pointer; }
 .dino-spot:active .dino { transform-box: fill-box; transform-origin: center; transform: translateY(1.5px); }
 
+/* ---------- 对话气泡（庭院/屋内共用，组件 js/ui/bubble.js） ---------- */
+.bubble { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.16)); }
+.bubble-in { animation: bubble-in 0.3s ease-out; }
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
 .bubble-text {
   font-size: 13px;
+  font-weight: 600;
   fill: var(--text);
+  letter-spacing: 0.2px;
 }
 .tray-mark { font-size: 13px; fill: var(--text-muted); }
 
