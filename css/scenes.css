@@ -472,3 +472,265 @@
 .goods-btn:not(:disabled):active { opacity: 0.85; }
 .goods-owned { font-size: var(--fs-s); color: var(--text-muted); }
 .ticket-done { color: var(--brand); font-weight: 700; }
+
+/* ============================================================
+   M7 恐龙学堂：题包（内联答题）/ 错题本 / 宝石工坊 / 家长周报
+   动画白名单 #5：答对选项轻微放大（reduced-motion 全局停用）
+   ============================================================ */
+
+/* ---------- 页头统计条 ---------- */
+.school-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-1);
+}
+.stat-chip {
+  padding: 2px var(--gap-2);
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  font-variant-numeric: tabular-nums;
+}
+.stat-chip.chip-star { color: #b8860b; border-color: #e6c96a; }
+.stat-chip.chip-wish { color: var(--brand); border-color: var(--brand); background: var(--brand-weak); }
+
+/* ---------- 年级选择 ---------- */
+.grade-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--gap-1);
+}
+.grade-btn {
+  padding: var(--gap-2) 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-s);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-s);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+.grade-btn.active {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-weak);
+}
+.grade-btn:not(.active):active { border-color: var(--brand); }
+.grade-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* ---------- 题包卡片 ---------- */
+.quiz-sets { display: flex; flex-direction: column; gap: var(--gap-2); }
+.quiz-card {
+  padding: var(--gap-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+}
+.quiz-card.quiz-bonus { border-color: var(--brand); background: var(--brand-weak); }
+.quiz-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap-2);
+  margin-bottom: var(--gap-2);
+}
+.quiz-subj { font-size: var(--fs-m); font-weight: 700; color: var(--text); }
+.quiz-progress { font-size: var(--fs-s); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.quiz-intro { margin: 0 0 var(--gap-2); font-size: var(--fs-s); color: var(--text-muted); }
+.quiz-start {
+  width: 100%;
+  padding: var(--gap-2);
+  border: none;
+  border-radius: var(--r-s);
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-m);
+  font-weight: 700;
+  cursor: pointer;
+}
+.quiz-start:active { opacity: 0.85; }
+.quiz-done { margin: 0; font-size: var(--fs-s); color: var(--text-muted); }
+.quiz-done.perfect { color: var(--brand); font-weight: 700; }
+
+/* 题面与选项 */
+.quiz-q {
+  margin: 0 0 var(--gap-2);
+  font-size: var(--fs-m);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.6;
+}
+.quiz-topic {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--fs-s);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.quiz-opts { display: flex; flex-direction: column; gap: var(--gap-1); }
+.opt-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  padding: var(--gap-2) var(--gap-2);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-s);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-m);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+.opt-btn:not(:disabled):active { border-color: var(--brand); }
+.opt-btn:disabled { cursor: default; }
+.opt-key {
+  flex-shrink: 0;
+  width: 1.6em;
+  height: 1.6em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-muted);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-s);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.opt-btn.good { border-color: #4caf6d; background: #eaf6ee; }
+.opt-btn.good .opt-key { background: #4caf6d; color: #fff; }
+.opt-btn.bad { border-color: #d66d5a; background: #fbeeec; }
+.opt-btn.bad .opt-key { background: #d66d5a; color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .opt-btn.good { animation: quiz-pop 0.18s ease-out; }
+}
+@keyframes quiz-pop {
+  50% { transform: scale(1.02); }
+}
+
+/* 答题反馈 */
+.quiz-result-slot { margin-top: var(--gap-2); }
+.quiz-verdict { margin: 0 0 var(--gap-1); font-size: var(--fs-m); font-weight: 700; }
+.quiz-verdict.good { color: #3d8f57; }
+.quiz-verdict.bad { color: #b5543f; }
+.quiz-streak { margin: 0 0 var(--gap-1); font-size: var(--fs-s); font-weight: 700; color: #b8860b; }
+.quiz-explain {
+  margin: 0 0 var(--gap-2);
+  padding: var(--gap-2);
+  font-size: var(--fs-s);
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  border-radius: var(--r-s);
+  line-height: 1.6;
+}
+.quiz-next {
+  width: 100%;
+  padding: var(--gap-2);
+  border: none;
+  border-radius: var(--r-s);
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-m);
+  font-weight: 700;
+  cursor: pointer;
+}
+.quiz-next:active { opacity: 0.85; }
+
+/* ---------- 错题本 ---------- */
+.wrong-list { display: flex; flex-direction: column; gap: var(--gap-2); }
+.wrong-row {
+  padding: var(--gap-2) var(--gap-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+}
+.wrong-row.locked { opacity: 0.75; }
+.wrong-row:not(.locked) { cursor: pointer; }
+.wrong-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-2);
+  margin-bottom: 4px;
+}
+.wrong-topic { font-size: var(--fs-s); font-weight: 700; color: var(--text); }
+.wrong-meta { font-size: var(--fs-s); color: var(--text-muted); flex-shrink: 0; }
+.wrong-q { margin: 0; font-size: var(--fs-s); color: var(--text-muted); line-height: 1.5; }
+.wrong-body { margin-top: var(--gap-2); }
+
+/* ---------- 时间宝石工坊 ---------- */
+.gem-rows { display: flex; flex-direction: column; gap: var(--gap-2); }
+.gem-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-2);
+  padding: var(--gap-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+}
+.gem-ico { flex-shrink: 0; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
+.gem-svg { width: 100%; height: 100%; }
+.gem-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--gap-1); }
+.gem-name { margin: 0; font-size: var(--fs-m); font-weight: 700; color: var(--text); }
+.gem-name em { font-style: normal; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.gem-desc { margin: 0; font-size: var(--fs-s); color: var(--text-muted); line-height: 1.5; }
+.gem-uses { display: flex; flex-wrap: wrap; gap: var(--gap-1); }
+.use-btn {
+  padding: var(--gap-1) var(--gap-2);
+  border: 1px solid var(--brand);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--brand);
+  font: inherit;
+  font-size: var(--fs-s);
+  font-weight: 600;
+  cursor: pointer;
+}
+.use-btn:not(:disabled):active { background: var(--brand-weak); }
+.use-btn:disabled { border-color: var(--border); color: var(--text-muted); cursor: default; }
+.gem-buy {
+  flex-shrink: 0;
+  padding: var(--gap-1) var(--gap-2);
+  border: 1px solid var(--brand);
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-s);
+  font-weight: 700;
+  cursor: pointer;
+}
+.gem-buy:disabled { border-color: var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: default; }
+.gem-buy:not(:disabled):active { opacity: 0.85; }
+
+/* ---------- 家长周报 ---------- */
+.rep-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap-2);
+  padding: var(--gap-2) 0;
+}
+.rep-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rep-track {
+  width: 100%;
+  height: 56px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-s);
+  overflow: hidden;
+}
+.rep-bar { width: 100%; background: var(--brand-weak); border-top: 2px solid var(--brand); }
+.rep-label { font-size: var(--fs-s); color: var(--text-muted); }
+.rep-line { margin: 0; font-size: var(--fs-s); color: var(--text-muted); line-height: 1.8; }
+.rep-line b { color: var(--text); font-variant-numeric: tabular-nums; }

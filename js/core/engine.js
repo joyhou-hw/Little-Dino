@@ -10,8 +10,9 @@
  */
 import { hashSeed, randInt, randRange } from './rng.js';
 import { settleTrip } from './trip.js';
+import { initQuiz } from './quiz.js';
 
-export const SCHEMA_VER = 5;
+export const SCHEMA_VER = 6;
 
 /** 单次补算封顶：24h（requirements §8 时间作弊策略） */
 export const CAP_MS = 24 * 60 * 60 * 1000;
@@ -75,6 +76,7 @@ export function initState(now, rng, starterKit = {}) {
     knowledge: [],           // M4：知识卡（W3/W9 等，拍照节点附带）
     companion: null,         // M4：妖怪伙伴（W6 起遇到的同行伙伴）
     progress: {},            // M4：线性世界进度（W7 取经路 81 难）
+    quiz: initQuiz(),        // M7：恐龙学堂（题包/智慧星/宝石/错题本）
     tripsDone: 0,
   };
 }

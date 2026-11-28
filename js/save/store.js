@@ -7,6 +7,7 @@
  * - 双键轮换快照：save 前把当前主键内容备份到 SNAP_KEY，主键损坏时可回退
  */
 import { SCHEMA_VER } from '../core/engine.js';
+import { initQuiz } from '../core/quiz.js';
 
 const KEY = 'travel-dino-save';
 const SNAP_KEY = 'travel-dino-snap';
@@ -73,6 +74,8 @@ export function migrate(data) {
   if (v === 3) d = migrateV3to4(d);
   v = d.ver;
   if (v === 4) d = migrateV4to5(d);
+  v = d.ver;
+  if (v === 5) d = migrateV5to6(d);
   return d;
 }
 
@@ -135,6 +138,15 @@ function migrateV4to5(d) {
     ...d,
     ver: 5,
     tree: d.tree && typeof d.tree === 'object' ? d.tree : { readyAt: 0 },
+  };
+}
+
+/** v5 → v6：M7 学堂新增 quiz（年级/题包/智慧星/宝石/错题本） */
+function migrateV5to6(d) {
+  return {
+    ...d,
+    ver: 6,
+    quiz: d.quiz && typeof d.quiz === 'object' ? { ...initQuiz(), ...d.quiz } : initQuiz(),
   };
 }
 

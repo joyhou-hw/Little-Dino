@@ -13,6 +13,10 @@ export function renderStatusBar(el, state) {
     <div class="capsule cap-fossils" title="化石碎片">
       ${svgFossil()}
       <span class="capsule-num">${state.fossils}</span>
+    </div>
+    <div class="capsule cap-stars" title="智慧星">
+      ${svgStar()}
+      <span class="capsule-num">${state.quiz?.stars ?? 0}</span>
     </div>`;
 }
 
@@ -21,6 +25,7 @@ export function renderNavBar(el, routeId) {
     { id: 'yard', label: '庭院', icon: svgTabLeaf() },
     { id: 'home', label: '屋内', icon: svgTabHouse() },
     { id: 'shop', label: '商店', icon: svgTabShop() },
+    { id: 'school', label: '学堂', icon: svgTabSchool() },
     { id: 'collection', label: '图鉴', icon: svgTabBook() },
   ];
   el.innerHTML = tabs.map((t) => `
@@ -93,6 +98,14 @@ function svgFossil() {
   </svg>`;
 }
 
+/** 智慧星（M7 学堂货币） */
+function svgStar() {
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"
+      fill="#f4c542" stroke="#c99a2e" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>`;
+}
+
 function svgTabLeaf() {
   return `<svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c8 0 16-6 16-16-10 0-16 6-16 16z" fill="currentColor"/></svg>`;
 }
@@ -103,6 +116,10 @@ function svgTabHouse() {
 
 function svgTabShop() {
   return `<svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM4 9l2-5h12l2 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+
+function svgTabSchool() {
+  return `<svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 7.5 12 12l9.5-4.5z" fill="currentColor"/><path d="M6 10v5c0 1.6 2.8 3 6 3s6-1.4 6-3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
 
 function svgTabBook() {

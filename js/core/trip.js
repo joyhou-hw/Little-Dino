@@ -107,6 +107,7 @@ function simulateRoute(rng, world, map, route, opts) {
   let t = departAt;
   let stam = staminaMax;
   let companion = aboard ?? null;
+  let wishFulfilled = false; // M7 许愿：是否保底到一张未收集明信片
 
   // 同行伙伴出发小剧场
   if (companion) {
@@ -186,7 +187,16 @@ function simulateRoute(rng, world, map, route, opts) {
     }
     // 拍照：目的地必有 1 张；中途节点 45%（夜间/伙伴加成）
     if (isDest || chance(rng, Math.min(0.95, (MID_PHOTO_CHANCE + compBonus * COMPANION_PHOTO_BONUS) * mul))) {
-      const pose = pickPose(rng, node.poses, night);
+      let pose = pickPose(rng, node.poses, night);
+      // 许愿（M7）：目的地明信片优先选未收集的姿势，保底必得一张新卡
+      if (isDest && opts.wish && opts.album) {
+        const pool = node.poses?.length ? node.poses : DEFAULT_POSES;
+        const fresh = pool.filter((p) => !opts.album[`${world.id}-${to}-${p}`]);
+        if (fresh.length) {
+          pose = pickFrom(rng, fresh);
+          wishFulfilled = true;
+        }
+      }
       const cardId = `${world.id}-${to}-${pose}`;
       postcards.push(cardId);
       events.push({ at: t + 48 * MIN, type: 'photo', payload: { cardId } });
@@ -197,17 +207,21 @@ function simulateRoute(rng, world, map, route, opts) {
     }
     t += isDest ? DEST_STAY_MS : MID_STAY_MS;
   }
-  return { events, endMs: t, postcards, souvenirs, companion, knowledge };
+  return { events, endMs: t, postcards, souvenirs, companion, knowledge, wishFulfilled };
 }
 
 /** 完整旅行预计算（map 为已展开的静态图：static 原样 / grid 程序化展开） */
-function planTrip(rng, world, map, luggage, itemsDb, departAt, companion) {
+function planTrip(rng, world, map, luggage, itemsDb, departAt, companion, wishCtx) {
   const start = map.start ?? 'camp';
   const bento = luggage?.bento ? itemsDb[luggage.bento] : null;
   const staminaMax = 100 + (bento?.stamina ?? 0);
   const terrainMul = world.stamina?.terrainMul ?? 1;
   const souvChance = souvenirChance(luggage, itemsDb);
-  const opts = { departAt, staminaMax, terrainMul, souvChance, luggage, itemsDb, companion };
+  const opts = {
+    departAt, staminaMax, terrainMul, souvChance, luggage, itemsDb, companion,
+    album: wishCtx?.album ?? null, // M7 许愿：未收集卡保底参照
+    wish: !!wishCtx?.wish,
+  };
 
   // 目标时长与目的地（非起点节点等权抽取）
   const targetMs = randRange(rng, world.duration.min * HOUR, world.duration.max * HOUR);
@@ -253,6 +267,7 @@ function planTrip(rng, world, map, luggage, itemsDb, departAt, companion) {
     souvenirs: sim.souvenirs,
     companion: sim.companion ?? null,
     knowledge: sim.knowledge,
+    wishFulfilled: sim.wishFulfilled ?? false, // M7 许愿是否兑现
     walk: false,
   };
 }
@@ -364,7 +379,10 @@ export function depart(state, now, ctx) {
     state.inventory[bentoId] -= 1;
     if (state.inventory[bentoId] <= 0) delete state.inventory[bentoId];
     const map = resolveMap(world, seed); // grid 世界按种子展开（与主 rng 解耦，重放恒定）
-    trip = planTrip(rng, world, map, luggage, ctx.items, now, carried);
+    // M7 许愿：许愿中时传入图鉴，目的地明信片保底选未收集的
+    const wishCtx = state.quiz?.wish ? { album: state.album, wish: true } : null;
+    trip = planTrip(rng, world, map, luggage, ctx.items, now, carried, wishCtx);
+    if (state.quiz?.wish && trip.wishFulfilled) state.quiz.wish = false; // 兑现即消耗
   } else {
     const world = ctx.worlds.find((w) => w.id === HOME_WORLD) ?? ctx.worlds[0];
     trip = planWalk(rng, world, now, carried);

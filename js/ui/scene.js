@@ -1,11 +1,12 @@
 /**
  * hash 路由（ui/scene.js）
- * 六屏：#/yard #/home #/shop #/luggage #/album #/collection
+ * 七屏：#/yard #/home #/shop #/school #/luggage #/album #/collection
  * 无 history API，GitHub Pages 零配置。
  */
 import { renderYard } from './scenes/yard.js';
 import { renderHome } from './scenes/home.js';
 import { renderShop } from './scenes/shop.js';
+import { renderSchool } from './scenes/school.js';
 import { renderLuggage } from './scenes/luggage.js';
 import { renderAlbum } from './scenes/album.js';
 import { renderCollection } from './scenes/collection.js';
@@ -14,6 +15,7 @@ export const ROUTES = {
   yard: { title: '庭院', render: renderYard },
   home: { title: '屋内', render: renderHome },
   shop: { title: '商店', render: renderShop },
+  school: { title: '恐龙学堂', render: renderSchool },
   luggage: { title: '打包行李', render: renderLuggage },
   album: { title: '明信片', render: renderAlbum },
   collection: { title: '图鉴', render: renderCollection },

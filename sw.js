@@ -4,7 +4,7 @@
  * - fetch：同源 GET 一律 cache-first；未命中走网络并回填；导航请求离线时回退 index.html
  * 部署在 GitHub Pages 子路径（/Little-Dino/），所有路径均为相对 sw.js 解析。
  */
-const CACHE = 'travel-dino-v3';
+const CACHE = 'travel-dino-v4';
 
 const ASSETS = [
   './',
@@ -16,6 +16,7 @@ const ASSETS = [
   './js/core/engine.js',
   './js/core/graph.js',
   './js/core/mapgen.js',
+  './js/core/quiz.js',
   './js/core/rng.js',
   './js/core/trip.js',
   './js/core/world.js',
@@ -29,9 +30,16 @@ const ASSETS = [
   './js/ui/scenes/collection.js',
   './js/ui/scenes/home.js',
   './js/ui/scenes/luggage.js',
+  './js/ui/scenes/school.js',
   './js/ui/scenes/shop.js',
   './js/ui/scenes/yard.js',
   './data/items.json',
+  './data/quiz/g1.json',
+  './data/quiz/g2.json',
+  './data/quiz/g3.json',
+  './data/quiz/g4.json',
+  './data/quiz/g5.json',
+  './data/quiz/g6.json',
   './data/worlds/w1_jurassic.json',
   './data/worlds/w2_block.json',
   './data/worlds/w3_history.json',

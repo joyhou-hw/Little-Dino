@@ -188,10 +188,27 @@ describe('M4 v3 → v4 迁移（知识卡 / 妖怪伙伴 / 线性进度）', () 
     expect(m.tripsDone).toBe(2);
   });
 
-  it('v4 存档升级 v5：直通原字段 + 补默认苹果树', () => {
+  it('v4 存档升级：直通原字段 + 补默认苹果树 + M7 学堂', () => {
     const v4 = { ...v3, ver: 4, knowledge: ['k-x'], companion: { id: 'fox-nine', name: '九尾狐' }, progress: { w7: 5 } };
     const m = migrate(v4);
-    expect(m).toEqual({ ...v4, ver: 5, tree: { readyAt: 0 } });
+    expect(m.ver).toBe(SCHEMA_VER);
+    expect(m.knowledge).toEqual(['k-x']);
+    expect(m.companion).toEqual({ id: 'fox-nine', name: '九尾狐' });
+    expect(m.progress).toEqual({ w7: 5 });
+    expect(m.tree).toEqual({ readyAt: 0 });
+    expect(m.quiz.grade).toBe(3);
+    expect(m.quiz.gems).toEqual({ shard: 0, sand: 0, core: 0 });
+  });
+
+  it('v5 存档升级 v6：补默认学堂（已有 quiz 字段则保留）', () => {
+    const v5 = { ...v3, ver: 5, tree: { readyAt: 7 } };
+    const fresh = migrate(v5);
+    expect(fresh.ver).toBe(SCHEMA_VER);
+    expect(fresh.quiz.stars).toBe(0);
+    const kept = migrate({ ...v5, quiz: { grade: 5, stars: 8, gems: { shard: 1, sand: 0, core: 0 } } });
+    expect(kept.quiz.grade).toBe(5);
+    expect(kept.quiz.stars).toBe(8);
+    expect(kept.quiz.sets).toEqual([]);
   });
 
   it('v4 存档已带合法 tree 时原样保留', () => {

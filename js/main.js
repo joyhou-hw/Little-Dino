@@ -7,6 +7,7 @@ import { initState, advance, harvestClover, digPit, buyItem, unlockWorld, shakeT
 import { depart as departTrip } from './core/trip.js';
 import { mulberry32 } from './core/rng.js';
 import { load, save } from './save/store.js';
+import { ensureDaily, answer, reviewAnswer, setGrade, buyGem, accelerateTrip, tradeFossils, makeWish } from './core/quiz.js';
 import { currentRouteId, startRouter, navigate, ROUTES } from './ui/scene.js';
 import { renderStatusBar, renderNavBar, bindNavBar, toast } from './ui/widgets.js';
 
@@ -55,6 +56,19 @@ if (!state) {
   save(state);
   setTimeout(() => toast('欢迎来到小恐龙的庭院'), 400);
 }
+
+/* ---------- M7 题库：按存档年级懒加载（失败降级：学堂暂不可用，其余照常） ---------- */
+let QUIZ = null;
+async function loadQuizDb(grade) {
+  try {
+    QUIZ = await fetchJson(`data/quiz/g${grade}.json`);
+  } catch {
+    QUIZ = null;
+  }
+  ctx.quiz = QUIZ;
+  return QUIZ;
+}
+await loadQuizDb(state.quiz?.grade ?? 3);
 
 let eggNotified = false;
 
@@ -167,10 +181,75 @@ const actions = {
     toast('新世界解锁！小恐龙迫不及待想去看看');
     return r;
   },
+
+  /* ---------- M7 恐龙学堂（学堂场景内联反馈，这里只存档 + 刷状态栏） ---------- */
+  quizAnswer(setIdx, choice) {
+    const r = answer(state, setIdx, choice, Date.now(), ctx.quiz);
+    if (r.ok) {
+      save(state);
+      renderStatusBar(statusEl, state);
+    }
+    return r;
+  },
+  quizReview(idx, choice) {
+    const r = reviewAnswer(state, idx, choice, Date.now());
+    if (r.ok) {
+      save(state);
+      renderStatusBar(statusEl, state);
+    }
+    return r;
+  },
+  /** 切换年级：换题库 + 立即重生成今日题包（今日星数保留，防换级刷星） */
+  async quizGrade(grade) {
+    const r = setGrade(state, grade);
+    if (!r.ok) return r;
+    if (r.changed) {
+      await loadQuizDb(grade);
+      ensureDaily(state, Date.now(), ctx.quiz);
+      save(state);
+      renderAll();
+      toast(`已切换到${grade}年级题库`);
+    }
+    return r;
+  },
+  quizBuyGem(tier) {
+    const r = buyGem(state, tier);
+    if (r.ok) {
+      save(state);
+      renderStatusBar(statusEl, state);
+    }
+    return r;
+  },
+  quizAccelerate(tier) {
+    const r = accelerateTrip(state, tier, Date.now());
+    if (r.ok) {
+      save(state);
+      renderStatusBar(statusEl, state);
+    }
+    return r;
+  },
+  quizFossils() {
+    const r = tradeFossils(state);
+    if (r.ok) {
+      save(state);
+      renderStatusBar(statusEl, state);
+    }
+    return r;
+  },
+  quizWish() {
+    const r = makeWish(state);
+    if (r.ok) save(state);
+    return r;
+  },
+  /** 轻量刷新：重绘当前场景（许愿等需要整页小改的动作用） */
+  refresh() {
+    renderRoute();
+  },
 };
 
 /* ---------- 唤醒结算（唯一驱动源） ---------- */
 function onWake() {
+  ensureDaily(state, Date.now(), ctx.quiz); // M7：每日题包跨天刷新（幂等）
   const report = advance(state, Date.now(), ctx);
   save(state);
   renderAll();
