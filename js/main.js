@@ -105,7 +105,8 @@ const actions = {
     return r;
   },
   touchMailbox() {
-    if (state.mail) navigate('album');
+    // 有未读来信，或明信片墙上已有收藏：邮箱都是进入相册的入口
+    if (state.mail || Object.keys(state.album).length) navigate('album');
     else toast('邮箱空空的，还没有来信');
   },
   openLuggage() {
