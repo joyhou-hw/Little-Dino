@@ -6,6 +6,7 @@
 
 export function renderStatusBar(el, state) {
   el.innerHTML = `
+    <span class="app-title">旅行小恐龙</span>
     <div class="capsule cap-purse" title="粮食">
       ${svgGrain()}
       <span class="capsule-num">${state.purse}</span>

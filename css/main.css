@@ -232,3 +232,57 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ============================================================
+   桌面端适配（≥860px）：手机是「状态栏/场景/底部导航」竖壳，
+   宽屏切换为「顶栏 + 左侧导航 + 宽内容区」桌面壳，样式全部
+   包在媒体查询里，手机端不受任何影响。
+   ============================================================ */
+.app-title {
+  display: none; /* 手机端顶栏窄，只留货币胶囊；桌面展开 */
+  margin-right: auto;
+  font-size: var(--fs-l);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+@media (min-width: 860px) {
+  body {
+    position: relative; /* toast 以 body 为定位参照，宽屏保持居中 */
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "status status"
+      "nav    main";
+    max-width: 1180px;
+  }
+  .status-bar {
+    grid-area: status;
+    align-items: center;
+    padding: var(--gap-3) var(--gap-4);
+  }
+  .app-title { display: block; }
+  .scene { grid-area: main; }
+  .nav-bar {
+    grid-area: nav;
+    flex-direction: column;
+    gap: var(--gap-1);
+    padding: var(--gap-3) var(--gap-2);
+    border-top: none;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+  }
+  .nav-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--gap-2);
+    min-height: 44px;
+    padding: var(--gap-2) var(--gap-3);
+    border-radius: var(--r-m);
+  }
+  .nav-item .nav-label { font-size: var(--fs-m); }
+  .nav-item:hover { background: var(--brand-weak); color: var(--brand); }
+  .nav-item.active { background: var(--brand-weak); }
+}
