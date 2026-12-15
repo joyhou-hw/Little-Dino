@@ -162,6 +162,43 @@ export function renderYard(el, state, actions, now = Date.now()) {
         </g>
         ${bubbleSvg(dinoSpot.x, dinoSpot.y - 94, bubbleText(now, dinoSpot.where))}
       </g>`}
+      <!-- 宽屏外延装饰：画在 viewBox 之外（x<0 / x>375），桌面端 svg 元素
+           铺满内容区时延伸进两侧留白与主景连成整幅；手机端元素盒即
+           viewBox，超出部分自动裁掉，零影响 -->
+      <g class="wide-ext" aria-hidden="true">
+        <!-- 左侧远山：沿 y=320 地平线收口，与主景山体同色相连 -->
+        <path d="M-250 320 Q-198 250 -142 290 Q-96 260 -48 302 Q-24 314 0 320 Z" fill="var(--ill-hill)"/>
+        <path d="M-140 320 Q-84 282 -30 314 Z" fill="var(--ill-fern)" opacity=".4"/>
+        <!-- 右侧远山：起点 (375,300) 正好接上主景山脊 -->
+        <path d="M375 300 Q428 254 484 278 Q540 244 588 296 Q612 314 635 320 L375 320 Z" fill="var(--ill-hill)"/>
+        <path d="M470 320 Q520 288 566 312 Z" fill="var(--ill-fern)" opacity=".4"/>
+        <!-- 侧边云（时段联动色见 scenes.css） -->
+        <g class="cloud" fill="var(--ill-cloud)">
+          <ellipse cx="-206" cy="112" rx="27" ry="11"/><ellipse cx="-188" cy="104" rx="17" ry="8"/>
+          <ellipse cx="-96" cy="164" rx="21" ry="9"/><ellipse cx="-82" cy="157" rx="13" ry="7"/>
+          <ellipse cx="440" cy="92" rx="26" ry="11"/><ellipse cx="458" cy="84" rx="16" ry="8"/>
+          <ellipse cx="556" cy="150" rx="20" ry="9"/><ellipse cx="568" cy="143" rx="12" ry="7"/>
+        </g>
+        <!-- 左侧草地小景：灌木 / 花 / 石头 / 草叶 -->
+        <g transform="translate(-196,378)"><ellipse rx="21" ry="12" fill="var(--ill-leaf)"/><ellipse cx="-11" cy="-6" rx="13" ry="9" fill="var(--ill-leaf)"/><ellipse cx="10" cy="-7" rx="12" ry="9" fill="var(--ill-clover)" opacity=".55"/></g>
+        <g transform="translate(-84,432)"><path d="M0 8 V-6" stroke="var(--ill-clover-d)" stroke-width="2.2" stroke-linecap="round"/><g fill="#fff"><circle cx="-4" cy="-9" r="2.6"/><circle cx="4" cy="-9" r="2.6"/><circle cx="0" cy="-13" r="2.8"/><circle cx="0" cy="-6" r="2" fill="var(--ill-wheat)"/></g></g>
+        <g transform="translate(-42,486)"><path d="M0 8 V-6" stroke="var(--ill-clover-d)" stroke-width="2.2" stroke-linecap="round"/><g fill="var(--ill-tomato)"><circle cx="-4" cy="-9" r="2.6"/><circle cx="4" cy="-9" r="2.6"/><circle cx="0" cy="-13" r="2.8"/></g></g>
+        <ellipse cx="-148" cy="486" rx="9" ry="5.5" fill="var(--ill-stone)"/>
+        <ellipse cx="-230" cy="440" rx="7" ry="4.5" fill="var(--ill-stone)" opacity=".8"/>
+        <g stroke="var(--ill-clover-d)" stroke-width="2" stroke-linecap="round" opacity=".7">
+          <path d="M-124 470 v-8 M-120 470 l-4 -7 M-128 470 l4 -7"/>
+          <path d="M-60 530 v-9 M-55 530 l-5 -8 M-65 530 l5 -8"/>
+        </g>
+        <!-- 右侧草地小景 -->
+        <g transform="translate(560,372)"><ellipse rx="22" ry="12" fill="var(--ill-leaf)"/><ellipse cx="12" cy="-6" rx="13" ry="9" fill="var(--ill-leaf)"/><ellipse cx="-10" cy="-7" rx="12" ry="9" fill="var(--ill-clover)" opacity=".55"/></g>
+        <g transform="translate(462,436)"><path d="M0 8 V-6" stroke="var(--ill-clover-d)" stroke-width="2.2" stroke-linecap="round"/><g fill="#fff"><circle cx="-4" cy="-9" r="2.6"/><circle cx="4" cy="-9" r="2.6"/><circle cx="0" cy="-13" r="2.8"/><circle cx="0" cy="-6" r="2" fill="var(--ill-wheat)"/></g></g>
+        <g transform="translate(610,478)"><path d="M0 8 V-6" stroke="var(--ill-clover-d)" stroke-width="2.2" stroke-linecap="round"/><g fill="var(--ill-tomato)"><circle cx="-4" cy="-9" r="2.6"/><circle cx="4" cy="-9" r="2.6"/><circle cx="0" cy="-13" r="2.8"/></g></g>
+        <ellipse cx="500" cy="500" rx="10" ry="6" fill="var(--ill-stone)"/>
+        <g stroke="var(--ill-clover-d)" stroke-width="2" stroke-linecap="round" opacity=".7">
+          <path d="M432 460 v-8 M436 460 l4 -7 M428 460 l-4 -7"/>
+          <path d="M524 522 v-9 M529 522 l5 -8 M519 522 l-5 -8"/>
+        </g>
+      </g>
     </svg>
   </div>`;
 

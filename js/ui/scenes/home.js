@@ -71,6 +71,74 @@ export function renderHome(el, state, actions, now = Date.now(), ctx) {
         </g>
         ${bubbleSvg(210, 272, say[1])}
       </g>`}
+      <!-- 宽屏外延装饰：画在 viewBox 之外（x<0 / x>375），桌面端 svg 铺满
+           内容区时延伸进两侧留白与主景连成整幅；手机端元素盒即 viewBox
+           （flex 拉出的侧留白由 scenes.css 小屏隐藏兜底），零影响 -->
+      <g class="wide-ext" aria-hidden="true">
+        <!-- 地板缝向两侧延伸，拼成整片地板 -->
+        <g stroke="var(--ill-floor-d)" stroke-width="2" opacity=".5">
+          <path d="M-260 396H0 M375 396H640"/>
+          <path d="M-260 416H0 M375 416H640"/>
+          <path d="M-260 436H0 M375 436H640"/>
+        </g>
+        <!-- 左墙：相框与挂钟 -->
+        <g transform="translate(-140,158)">
+          <rect x="-33" y="-25" width="66" height="50" rx="6" fill="var(--ill-wood)"/>
+          <rect x="-27" y="-19" width="54" height="38" fill="var(--ill-window)"/>
+          <circle cx="15" cy="-11" r="7" fill="var(--ill-sun)"/>
+          <path d="M-27 19 L-27 8 Q-12 -6 2 4 Q16 12 27 0 L27 19 Z" fill="var(--ill-fern)"/>
+        </g>
+        <g transform="translate(-58,120)">
+          <circle r="15" fill="var(--ill-window)"/>
+          <circle r="15" fill="none" stroke="var(--ill-wood)" stroke-width="5"/>
+          <path d="M0 0 L0 -8 M0 0 L6 3" stroke="var(--ill-wood-d)" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </g>
+        <!-- 左地板：盆栽与拖鞋 -->
+        <g transform="translate(-66,410)">
+          <ellipse cy="31" rx="17" ry="4" fill="#000" opacity=".08"/>
+          <path d="M-13 8 L13 8 L10 29 L-10 29 Z" fill="var(--ill-roof)"/>
+          <rect x="-15" y="3" width="30" height="7" rx="2" fill="var(--ill-roof-d)"/>
+          <g fill="var(--ill-fern)">
+            <ellipse cx="-10" cy="-8" rx="9" ry="14" transform="rotate(-24 -10 -8)"/>
+            <ellipse cx="10" cy="-8" rx="9" ry="14" transform="rotate(24 10 -8)"/>
+            <ellipse cy="-13" rx="8" ry="15"/>
+          </g>
+          <ellipse cy="-13" rx="6" ry="4" fill="var(--ill-clover)" opacity=".6"/>
+        </g>
+        <g transform="translate(-150,438)">
+          <ellipse cy="6" rx="17" ry="5" fill="#000" opacity=".07"/>
+          <rect x="-16" y="-4" width="15" height="9" rx="4" fill="var(--ill-roof)"/>
+          <rect x="1" y="-4" width="15" height="9" rx="4" fill="var(--ill-roof)"/>
+          <ellipse cx="-8.5" cy="-4.5" rx="5.5" ry="2.6" fill="var(--ill-roof-d)"/>
+          <ellipse cx="8.5" cy="-4.5" rx="5.5" ry="2.6" fill="var(--ill-roof-d)"/>
+        </g>
+        <!-- 右墙：小书架 -->
+        <g transform="translate(424,168)">
+          <rect x="-38" y="-2" width="76" height="8" rx="3" fill="var(--ill-wood)"/>
+          <rect x="-30" y="-30" width="10" height="28" rx="2" fill="var(--ill-roof)"/>
+          <rect x="-18" y="-26" width="9" height="24" rx="2" fill="var(--ill-wheat)"/>
+          <rect x="-7" y="-32" width="11" height="30" rx="2" fill="var(--ill-fern)"/>
+          <rect x="7" y="-24" width="9" height="22" rx="2" fill="var(--ill-window)"/>
+          <rect x="19" y="-28" width="10" height="26" rx="2" fill="var(--ill-mailbox)"/>
+        </g>
+        <!-- 右地板：皮球与盆栽 -->
+        <g transform="translate(452,430)">
+          <ellipse cy="14" rx="14" ry="3.5" fill="#000" opacity=".08"/>
+          <circle r="13" fill="var(--ill-mailbox)"/>
+          <path d="M-13 0 A13 13 0 0 1 13 0 Z" fill="var(--ill-window)" opacity=".85"/>
+          <path d="M-13 0 H13" stroke="var(--ill-roof-d)" stroke-width="2"/>
+        </g>
+        <g transform="translate(556,404)">
+          <ellipse cy="34" rx="15" ry="4" fill="#000" opacity=".08"/>
+          <path d="M-12 6 L12 6 L9 31 L-9 31 Z" fill="var(--ill-roof)"/>
+          <rect x="-14" y="1" width="28" height="7" rx="2" fill="var(--ill-roof-d)"/>
+          <g fill="var(--ill-fern)">
+            <ellipse cx="-9" cy="-10" rx="8" ry="13" transform="rotate(-22 -9 -10)"/>
+            <ellipse cx="9" cy="-10" rx="8" ry="13" transform="rotate(22 9 -10)"/>
+            <ellipse cy="-15" rx="7" ry="14"/>
+          </g>
+        </g>
+      </g>
     </svg>
     <div class="tray-bar">
       <span class="tray-label">桌上行囊</span>

@@ -13,6 +13,9 @@
 .env-night { --ill-sky: var(--ill-night); }
 .weather-rain { --ill-sky: #93a7bd; }
 .weather-snow { --ill-sky: #d7e0ea; }
+/* 宽屏外延云朵随环境联动（夜压暗、雨换云灰色；手机端装饰不可见，规则无害） */
+.env-night .wide-ext .cloud { opacity: .3; }
+.weather-rain .wide-ext .cloud { fill: var(--ill-cloud-d); }
 .zzz { font-size: 12px; font-weight: 700; fill: var(--text-muted); font-family: inherit; }
 
 /* ---------- 庭院 ---------- */
@@ -25,6 +28,14 @@
   background: linear-gradient(180deg, var(--ill-sky), var(--ill-ground));
 }
 .yard { display: block; width: 100%; height: auto; }
+
+/* 宽屏外延装饰（各场景 viewBox 之外的插画，见 scenes/*.js）：
+   纯装饰不拦截点击；小屏（<860px）保险隐藏——庭院 svg 元素盒即
+   viewBox 盒本就裁掉，屋内矮窗（横屏）flex 拉出侧留白时可能露出 */
+.wide-ext { pointer-events: none; }
+@media (max-width: 859.98px) {
+  .wide-ext { display: none; }
+}
 
 .clover { cursor: pointer; }
 .clover .plant { transform-box: fill-box; transform-origin: center bottom; transition: transform 0.2s; }
@@ -1120,42 +1131,48 @@
 .use-btn:disabled { box-shadow: none; }
 
 /* ============================================================
-   桌面端内容适配（≥860px）：页面加宽、列表双栏、场景居中放大。
+   桌面端内容适配（≥860px）：页面加宽、列表双栏、场景满幅铺满。
    手机端样式完全不受影响（全部包在本媒体查询内）。
    ============================================================ */
 @media (min-width: 860px) {
-  /* 内容页：加宽居中（与 1180 壳 - 200 侧栏之间留呼吸边距） */
+  /* 内容页：加宽居中（与 1180 壳 - 152 侧栏之间留呼吸边距） */
   .page { max-width: 900px; }
   .tab-row { max-width: 420px; margin: 0 auto; }
   .depart-area { max-width: 460px; }
 
-  /* 庭院：插画按高度撑满、水平垂直居中，天空→草地渐变铺满四周 */
+  /* 庭院满幅：svg 元素铺满整个内容区，插画 meet 等比居中；两侧留白
+     由 svg 自身的硬分界渐变铺色（地平线 y=320/560≈57.1%，高度撑满时
+     与主景精确对齐、色值同源无缝），viewBox 外的 wide-ext 装饰
+     （远山/云/草丛）随元素盒加宽延伸进留白，连成整幅 */
   .yard-wrap {
     max-width: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    height: 100%; /* 定高：内容区多高 svg 元素盒就多高，meet 缩放留出侧边给外延装饰 */
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
   }
   .yard {
-    width: auto;
-    height: min(82vh, 800px);
-    aspect-ratio: 375 / 560;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, var(--ill-sky) 0 57.1%, var(--ill-ground) 57.1% 100%);
   }
 
-  /* 屋内：同样按高度居中，行囊条与插画等宽 */
+  /* 屋内满幅：svg 满宽、flex:1 满高（base 已有），内容贴底居中；
+     墙面/地板硬分界 82.6%（地板带 80/460）铺满两侧，画框/书架/盆栽
+     等外延装饰各就各位；行囊条居中限宽，底部铺地板色不留灰底 */
   .home-wrap {
     max-width: none;
-    align-items: center;
-    justify-content: center;
-    padding: var(--gap-3) 0;
+    height: 100%; /* 定高 + 下一行 min-height:0：svg 元素盒 = 剩余高（而非内在比例高） */
+    background: var(--ill-floor);
   }
   .home-room {
-    flex: 0 0 auto;
-    width: auto;
-    height: min(74vh, 720px);
-    aspect-ratio: 375 / 460;
+    flex: 1;
+    min-height: 0; /* 允许收缩到内在比例高以下，meet 缩放留出侧边给外延装饰 */
+    background: linear-gradient(180deg, var(--ill-wall) 0 82.6%, var(--ill-floor) 82.6% 100%);
   }
-  .tray-bar { max-width: 560px; }
+  .tray-bar {
+    margin: var(--gap-2) auto;
+    max-width: 560px;
+  }
 
   /* 列表双栏：题包 / 错题本 / 宝石工坊 / 行李槽 / 商店货架 */
   .quiz-sets,
